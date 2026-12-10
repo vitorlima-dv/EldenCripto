@@ -5,7 +5,7 @@ Jogo de puzzle em que o jogador precisa usar criptografia para fugir de um caste
 
 ## Sobre o projeto
 
-EldenCripto é um *serious game*, ou seja, um jogo criado para ensinar enquanto diverte. Ele foi desenvolvido para a disciplina de [nome da disciplina], na [instituição], com o objetivo de reforçar os conceitos básicos de criptografia.
+EldenCripto é um jogo criado para ensinar enquanto se diverte. Ele foi desenvolvido para a disciplina de Resolução Discreta, no Cesupa, com o objetivo de reforçar os conceitos básicos de criptografia.
 
 Em vez de perguntas e respostas, o jogador resolve puzzles. Ele gira uma roda de cifra, escaneia canais de comunicação, escolhe chaves e compara hashes. Cada puzzle exige que o conceito seja **aplicado**, não apenas lembrado.
 
