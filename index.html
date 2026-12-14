@@ -1,0 +1,3686 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EldenCripto: Point &amp; Click 2D</title>
+
+  <style>
+    /* Cores exatas do protótipo original */
+    :root {
+      --ink: #0e0c10;
+      --stone: #1a1620;
+      --stone2: #241e2c;
+      --gold: #d9a94a;
+      --gold2: #f3d58a;
+      --rune: #4de1ff;
+      --blood: #c8412f;
+      --ok: #7ee08a;
+      --txt: #e9dfc9;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
+      border-radius: 0;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--txt);
+      background: #0e0c10 repeating-linear-gradient(0deg, rgba(255, 255, 255, .025) 0 2px, transparent 2px 4px) fixed;
+      padding: 12px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 1040px;
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.on {
+      display: block;
+    }
+
+    .frame {
+      border: 4px solid var(--gold);
+      background: var(--stone);
+      padding: 18px;
+      box-shadow: 8px 8px 0 #000;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 6vw, 3.2rem);
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--gold2);
+      text-shadow: 4px 4px 0 #000;
+      text-align: center;
+    }
+
+    .sub {
+      text-align: center;
+      color: var(--rune);
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      font-size: .88rem;
+      margin: 6px 0 14px;
+    }
+
+    .crest {
+      text-align: center;
+      color: var(--rune);
+      letter-spacing: .6em;
+      margin-bottom: 8px;
+    }
+
+    .lore {
+      max-width: 680px;
+      margin: 0 auto 14px;
+      line-height: 1.55;
+      font-size: 1rem;
+    }
+
+    .lore em {
+      color: var(--gold2);
+      font-style: normal;
+      font-weight: bold;
+    }
+
+    input[type=text],
+    input[type=number] {
+      width: 100%;
+      background: #07050a;
+      border: 4px solid #000;
+      outline: 2px solid var(--gold);
+      color: var(--gold2);
+      padding: 10px;
+      font-size: 1.05rem;
+      text-align: center;
+    }
+
+    input[type=range] {
+      accent-color: var(--gold);
+      width: 100%;
+    }
+
+    button {
+      background: #8a6a2a;
+      color: #fff6dc;
+      border: 0;
+      padding: 8px 12px;
+      font-size: .84rem;
+      cursor: pointer;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      box-shadow: inset -4px -4px 0 #4a3512, inset 4px 4px 0 #c79a45, 0 0 0 3px #000, 4px 4px 0 3px #000;
+      margin: 0 4px 4px 0;
+    }
+
+    button:hover:not(:disabled) {
+      background: #a07c33;
+    }
+
+    button:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: inset 4px 4px 0 #4a3512, inset -4px -4px 0 #c79a45, 0 0 0 3px #000;
+    }
+
+    button:focus-visible,
+    input:focus-visible {
+      outline: 3px solid var(--rune);
+      outline-offset: 3px;
+    }
+
+    button:disabled {
+      opacity: .4;
+      cursor: default;
+    }
+
+    button.big {
+      display: block;
+      margin: 18px auto 6px;
+      padding: 13px 24px;
+      font-size: 1rem;
+    }
+
+    button.rn {
+      background: #1d6f80;
+      box-shadow: inset -4px -4px 0 #0d3a45, inset 4px 4px 0 #4de1ff, 0 0 0 3px #000, 4px 4px 0 3px #000;
+    }
+
+    button.rn:hover:not(:disabled) {
+      background: #2a8aa0;
+    }
+
+    button.dg {
+      background: #8a2a22;
+      box-shadow: inset -4px -4px 0 #4a130e, inset 4px 4px 0 #d9604f, 0 0 0 3px #000, 4px 4px 0 3px #000;
+    }
+
+    button.dg:hover:not(:disabled) {
+      background: #a6382e;
+    }
+
+    button.okbtn {
+      background: #1d5c2a;
+      box-shadow: inset -4px -4px 0 #0e3315, inset 4px 4px 0 #7ee08a, 0 0 0 3px #000, 4px 4px 0 3px #000;
+    }
+
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      border-bottom: 4px solid #000;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+
+    .top h2 {
+      margin: 0;
+      font-size: 1.25rem;
+      color: var(--gold2);
+      text-transform: uppercase;
+      text-shadow: 3px 3px 0 #000;
+    }
+
+    .room-sub {
+      color: var(--rune);
+      font-size: .88rem;
+      font-weight: bold;
+      margin-top: 2px;
+    }
+
+    .bars {
+      min-width: 240px;
+    }
+
+    .bar {
+      position: relative;
+      height: 16px;
+      border: 3px solid #000;
+      background: #07050a;
+      margin: 2px 0 6px;
+    }
+
+    .bar i {
+      display: block;
+      height: 100%;
+      transition: width .35s;
+    }
+
+    .bar::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(90deg, transparent 0 8px, #07050a 8px 10px);
+      pointer-events: none;
+    }
+
+    #hpb { background: var(--ok); }
+    #tmb { background: var(--rune); }
+
+    .lbl {
+      font-size: .8rem;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .stage-wrap {
+      position: relative;
+      border: 4px solid #4a3a1c;
+      background: #07050a;
+      box-shadow: inset 0 0 0 2px #000;
+      overflow: hidden;
+    }
+
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 960 / 440;
+      cursor: crosshair;
+      user-select: none;
+    }
+
+    .hud-bottom {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: 1.4fr 1.1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 780px) {
+      .hud-bottom { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      border: 4px solid #4a3a1c;
+      background: #15111a;
+      padding: 10px 12px;
+    }
+
+    .panel h3 {
+      margin: 0 0 8px;
+      color: var(--rune);
+      font-size: .88rem;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      background: #0a080d;
+      padding: 5px 8px;
+    }
+
+    .dialogue {
+      min-height: 58px;
+      font-size: .95rem;
+      line-height: 1.45;
+    }
+
+    .threat {
+      color: #ff7a66;
+      font-weight: bold;
+      font-size: .85rem;
+      margin-bottom: 4px;
+    }
+
+    .fb {
+      display: none;
+      margin-top: 8px;
+      padding: 8px 10px;
+      line-height: 1.4;
+      border-left: 6px solid;
+      font-size: .9rem;
+    }
+
+    .fb.ok { display: block; border-color: var(--ok); background: #12281a; }
+    .fb.err { display: block; border-color: var(--blood); background: #2d1411; }
+    .fb.info { display: block; border-color: var(--rune); background: #0f2530; }
+    .fb small { display: block; margin-top: 4px; color: var(--gold2); }
+
+    .inv-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .inv-item {
+      border: 2px solid var(--gold);
+      background: var(--stone2);
+      color: var(--gold2);
+      padding: 4px 8px;
+      font-family: 'Courier New', monospace;
+      font-size: .78rem;
+      cursor: pointer;
+    }
+
+    .inv-item:hover {
+      border-color: var(--rune);
+      color: var(--rune);
+    }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 5, 10, 0.84);
+      z-index: 20;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 760px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border: 4px solid var(--gold);
+      background: var(--stone);
+      padding: 18px;
+      box-shadow: 8px 8px 0 #000;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 3px solid #000;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+    }
+
+    .modal-head h3 {
+      margin: 0;
+      color: var(--gold2);
+      text-transform: uppercase;
+      font-size: 1.05rem;
+    }
+
+    .pk {
+      background: #07050a;
+      border: 4px solid #1d6f80;
+      padding: 10px 12px;
+      margin: 10px 0;
+      word-break: break-word;
+      line-height: 1.5;
+    }
+
+    .tool {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .row > * {
+      flex: 1;
+      min-width: 120px;
+    }
+
+    .mono, code {
+      font-family: 'Courier New', monospace;
+      color: var(--rune);
+    }
+
+    .cipher {
+      font-family: 'Courier New', monospace;
+      font-size: 1.18rem;
+      letter-spacing: .12em;
+      color: var(--gold2);
+      text-align: center;
+      padding: 6px;
+      word-break: break-word;
+    }
+
+    .wheel {
+      font-family: 'Courier New', monospace;
+      font-size: .78rem;
+      overflow-x: auto;
+      white-space: nowrap;
+      text-align: center;
+      padding: 4px 0;
+    }
+
+    .wheel div { letter-spacing: .32em; }
+    .wheel .a { color: var(--gold); }
+    .wheel .b { color: var(--rune); background: #0f2530; }
+
+    .atbash-grid {
+      display: grid;
+      grid-template-columns: repeat(26, minmax(18px, 1fr));
+      gap: 2px;
+      font-family: 'Courier New', monospace;
+      font-size: .82rem;
+      margin: 8px 0;
+      overflow-x: auto;
+      padding: 4px;
+      background: #0b090e;
+      border: 1px solid var(--stone2);
+      border-radius: 4px;
+    }
+    .atbash-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.35;
+    }
+    .atbash-col .a { color: var(--gold); font-weight: bold; }
+    .atbash-col .b { color: var(--rune); background: #0f2530; width: 100%; text-align: center; border-radius: 2px; }
+
+    .card {
+      border: 4px solid #4a3a1c;
+      padding: 10px;
+      background: var(--stone2);
+      flex: 1;
+      min-width: 150px;
+    }
+
+    .card.done { border-color: var(--ok); }
+    .card.bad { border-color: var(--blood); }
+
+    .st {
+      font-size: .85rem;
+      min-height: 2.5em;
+      margin: 6px 0;
+    }
+
+    .man {
+      font-size: .88rem;
+      line-height: 1.48;
+      margin-bottom: 10px;
+      border-left: 4px solid var(--gold);
+      padding-left: 10px;
+    }
+
+    /* Blueprint Map (estilo Blue Prince) */
+    .bp-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 620px) {
+      .bp-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .bp-room {
+      border: 3px solid #4a3a1c;
+      background: #0f2530;
+      padding: 10px;
+      text-align: center;
+      cursor: pointer;
+      font-size: .82rem;
+    }
+
+    .bp-room.locked {
+      opacity: .4;
+      background: #07050a;
+      cursor: not-allowed;
+    }
+
+    .bp-room.cur {
+      border-color: var(--rune);
+      box-shadow: 0 0 0 2px var(--rune);
+    }
+
+    .bp-room.done {
+      border-color: var(--ok);
+      background: #12281a;
+    }
+
+    /* XOR Bit Switches */
+    .bit-row {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .bit-btn {
+      min-width: 44px;
+      padding: 10px 6px;
+      font-family: 'Courier New', monospace;
+      font-size: 1.1rem;
+      background: #07050a;
+      border: 2px solid var(--gold);
+      box-shadow: none;
+    }
+
+    .bit-btn.on {
+      background: #1d6f80;
+      color: var(--gold2);
+      border-color: var(--rune);
+    }
+
+    hr {
+      border: 0;
+      border-top: 4px solid #4a3a1c;
+    }
+
+    .shake { animation: sh .35s; }
+    @keyframes sh {
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .shake { animation: none; }
+    }
+
+    /* Speedrun Mode HUD & Splits */
+    .sr-hud {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      padding: 8px 12px;
+      background: #0b0910;
+      border: 2px solid var(--rune);
+      box-shadow: 0 0 0 1px #000;
+    }
+
+    .sr-hud.on {
+      display: flex;
+    }
+
+    .sr-timers {
+      display: flex;
+      align-items: baseline;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .sr-total {
+      font-family: 'Courier New', monospace;
+      font-size: 1.35rem;
+      font-weight: bold;
+      color: var(--gold2);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: .04em;
+    }
+
+    .sr-split,
+    .sr-delta {
+      font-family: 'Courier New', monospace;
+      font-size: .92rem;
+      color: var(--rune);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sr-delta.ahead { color: var(--ok); }
+    .sr-delta.behind { color: var(--blood); }
+
+    .sr-results {
+      display: none;
+      max-width: 680px;
+      margin: 14px auto;
+      background: #0b0910;
+      border: 2px solid var(--gold);
+      padding: 12px;
+      text-align: left;
+    }
+
+    .sr-results.on {
+      display: block;
+    }
+
+    .sr-badge {
+      display: inline-block;
+      padding: 3px 8px;
+      background: #12281a;
+      border: 1px solid var(--ok);
+      color: var(--ok);
+      font-size: .82rem;
+      font-weight: bold;
+      letter-spacing: .08em;
+      margin-bottom: 8px;
+    }
+
+    .sr-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: 'Courier New', monospace;
+      font-size: .86rem;
+    }
+
+    .sr-table th,
+    .sr-table td {
+      padding: 5px 8px;
+      border-bottom: 1px solid #2b2335;
+      font-family: 'Courier New', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sr-table th {
+      color: var(--gold);
+      text-align: left;
+      font-size: .78rem;
+      text-transform: uppercase;
+    }
+
+    .sr-table td.num,
+    .sr-table th.num {
+      text-align: right;
+    }
+
+    .sr-pb-line {
+      margin-top: 10px;
+      font-size: .86rem;
+      color: var(--rune);
+      text-align: center;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+
+    <!-- Tela inicial -->
+    <section class="screen on frame" id="s-start">
+      <div class="crest">◆ ◆ ◆</div>
+      <h1>EldenCripto</h1>
+      <div class="sub">Point &amp; Click 2D — Edição Arquiteto</div>
+      <p class="lore">Nas masmorras de aço e rúnico neon do <em>Setor Zero</em>, 8 câmaras interligadas protegem a saída. Examine pistas escondidas nas salas, combine cifras clássicas e modernas no seu Caderno de Campo e escape. Diga-nos seu nome, agente.</p>
+
+      <div style="max-width:420px;margin:0 auto">
+        <input type="text" id="pname" maxlength="16" placeholder="Seu nome de agente" autocomplete="off" />
+        <button class="big" id="btn-enter">ENTRAR NO SETOR ZERO</button>
+        <button class="big" id="btn-start-story" style="margin-top:10px;border-color:var(--blood);background:linear-gradient(180deg,#5a1c14,#2d0d09)">📖 MODO HISTÓRIA (FUGA DE MALAKOR)</button>
+        <button class="big" id="btn-start-train" style="margin-top:10px;border-color:var(--ok);background:linear-gradient(180deg,#1a4a24,#0d2612)">🎯 MODO TREINO (ESCOLHER CIFRA)</button>
+        <button class="big rn" id="btn-start-speedrun" style="margin-top:10px">⚡ MODO SPEEDRUN</button>
+        <div class="sr-pb-line" id="start-pb"></div>
+      </div>
+    </section>
+
+    <!-- Prólogo -->
+    <section class="screen frame" id="s-intro">
+      <h1 style="font-size:2rem">Prólogo: O Labirinto do Setor Zero</h1>
+      <div class="sub">Ano 2147. O castelo é um servidor.</div>
+      <div class="lore" id="intro-text"></div>
+      <button class="big" id="btn-start-game">ABRIR O TERMINAL-GRIMÓRIO</button>
+    </section>
+
+    <!-- Tela do jogo 2D Point & Click -->
+    <section class="screen frame" id="s-game">
+      <div class="top">
+        <div>
+          <h2>EldenCripto <small id="who" style="color:var(--txt);font-size:.82rem"></small></h2>
+          <div class="room-sub" id="mt"></div>
+        </div>
+
+        <div class="bars">
+          <div class="lbl">
+            <span>Câmara <b id="lv">1</b>/8</span>
+            <span>Integridade <b id="hp">100</b>%</span>
+          </div>
+          <div class="bar"><i id="hpb" style="width:100%"></i></div>
+
+          <div class="lbl"><span>Guardas se aproximam</span></div>
+          <div class="bar"><i id="tmb" style="width:100%"></i></div>
+        </div>
+      </div>
+
+      <!-- Barra Speedrun -->
+      <div class="sr-hud" id="speedrun-hud">
+        <div class="sr-timers">
+          <span style="color:var(--rune);font-size:.82rem;letter-spacing:.1em;text-transform:uppercase">⚡ SPEEDRUN</span>
+          <span class="sr-total" id="sr-total">00:00.000</span>
+          <span class="sr-split" id="sr-split">Sala: 00:00.000</span>
+          <span class="sr-delta" id="sr-delta">PB: --:--.---</span>
+        </div>
+        <button type="button" class="dg" id="btn-sr-reset" title="Reiniciar Speedrun (Tecla R)">↺ Reiniciar [R]</button>
+      </div>
+
+      <!-- Palco 2D -->
+      <div class="stage-wrap">
+        <canvas id="game-canvas" width="960" height="440"></canvas>
+      </div>
+
+      <!-- HUD Inferior -->
+      <div class="hud-bottom">
+        <div class="panel">
+          <h3>DIÁRIO DO AGENTE &amp; STATUS</h3>
+          <div class="threat" id="mth"></div>
+          <div class="dialogue" id="dialogue">Clique no cenário para mover o agente ou examinar pistas e terminais.</div>
+          <div class="fb" id="fb"></div>
+        </div>
+
+        <div class="panel">
+          <h3>CHAVEIRO, MAPA &amp; ÁUDIO</h3>
+          <div class="inv-list" id="inv-list"></div>
+          <div class="actions-row">
+            <button class="rn" id="btn-open-puzzle">Terminal</button>
+            <button id="btn-notebook">Caderno (<span id="clue-count">0</span>/5)</button>
+            <button id="btn-map">Mapa</button>
+            <button id="btn-grimorio">Grimório</button>
+            <button id="hintb">Dica (-10%)</button>
+            <button id="musbtn">Música: OFF</button>
+            <button id="trackbtn">Trilha: 1</button>
+            <button class="okbtn" id="nextb" style="display:none">PRÓXIMA CÂMARA ➤</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tela de Minigame de Mira / Abate Furtivo -->
+    <section class="screen frame" id="s-takedown">
+      <div class="top">
+        <div>
+          <h2 id="td-title">MIRA FURTIVA</h2>
+          <div class="room-sub" id="td-sub">Alinhe a mira e clique para acertar o sentinela!</div>
+        </div>
+        <div class="bars">
+          <div class="lbl"><span>Janela de Disparo</span><b id="td-weapon-lbl">Dardo PEM</b></div>
+          <div class="bar"><i id="td-tmb" style="width:100%;background:var(--blood)"></i></div>
+        </div>
+      </div>
+      <div class="stage-wrap">
+        <canvas id="aim-canvas" width="960" height="440" style="cursor:none"></canvas>
+      </div>
+      <div class="panel" style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+        <div id="td-hint" style="font-size:.95rem">Mova o mouse para mirar no ponto brilhante e <b>CLIQUE</b> para disparar!</div>
+        <button class="dg" id="btn-td-abort">ABORTAR</button>
+      </div>
+    </section>
+
+    <!-- Tela final -->
+    <section class="screen frame" id="s-end">
+      <div class="crest" id="e-ico"></div>
+      <h1 id="e-t" style="font-size:2.2rem"></h1>
+      <div class="sub" id="e-s"></div>
+      <p class="lore" id="e-x"></p>
+      <div class="sr-results" id="sr-results"></div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+        <button class="big rn" id="btn-sr-again" style="display:none;max-width:320px">⚡ NOVA RUN [R]</button>
+        <button class="big" id="btn-restart" style="max-width:320px">VOLTAR AO INÍCIO</button>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Modal do Puzzle da Sala -->
+  <div class="modal-backdrop" id="puzzle-modal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="modal-title">Terminal</h3>
+        <button class="dg" id="btn-close-puzzle">FECHAR [X]</button>
+      </div>
+      <p id="ms" style="line-height:1.5;margin-top:0"></p>
+      <div class="pk" id="pk"></div>
+      <div class="tool" id="tool"></div>
+      <div class="fb" id="modal-fb"></div>
+    </div>
+  </div>
+
+  <!-- Modal do Caderno de Pistas (Blue Prince style) -->
+  <div class="modal-backdrop" id="notebook-modal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>CADERNO DE PISTAS (ARQUITETURA DO SETOR ZERO)</h3>
+        <button class="dg" id="btn-close-notebook">FECHAR [X]</button>
+      </div>
+      <p style="margin-top:0;font-size:.9rem">Pistas examinadas nas câmaras ficam anotadas aqui. Algumas revelam chaves para câmaras futuras e para o Selo Final!</p>
+      <div id="notebook-list"></div>
+    </div>
+  </div>
+
+  <!-- Modal do Mapa da Fortaleza (Blueprint) -->
+  <div class="modal-backdrop" id="map-modal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>PLANTA BAIXA — SETOR ZERO</h3>
+        <button class="dg" id="btn-close-map">FECHAR [X]</button>
+      </div>
+      <p style="margin-top:0;font-size:.9rem">Clique em qualquer câmara já desbloqueada para revisitá-la e buscar pistas.</p>
+      <div class="bp-grid" id="bp-grid"></div>
+    </div>
+  </div>
+
+  <!-- Modal QTE de Seleção Rápida de Arma -->
+  <div class="modal-backdrop" id="guard-modal" role="dialog" aria-modal="true">
+    <div class="modal-box" style="max-width:500px">
+      <div class="modal-head">
+        <h3>QTE — ESCOLHA SUA ARMA RÁPIDO!</h3>
+        <button class="dg" id="btn-close-guard">RECUAR [X]</button>
+      </div>
+      <div class="lbl"><span>Tempo de Reação</span><b id="qte-sec">3.5s</b></div>
+      <div class="bar" style="margin-bottom:12px"><i id="qte-bar" style="width:100%;background:var(--gold2)"></i></div>
+      <p style="margin-top:0;line-height:1.45">Selecione a arma antes que o sentinela perceba! Cada arma abre um minigame de mira:</p>
+      <div class="row">
+        <button type="button" class="rn" id="btn-stun-guard">[1] ATORDOAR (DARDO PEM)</button>
+        <button type="button" class="dg" id="btn-kill-guard">[2] ELIMINAR (LÂMINA RÚNICA)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal do Modo Treino -->
+  <div class="modal-backdrop" id="train-modal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>MODO TREINO — ESCOLHA A CRIPTOGRAFIA</h3>
+        <button class="dg" id="btn-close-train">FECHAR [X]</button>
+      </div>
+      <p style="margin-top:0;color:var(--txt);font-size:.9rem">Escolha qualquer cifra para praticar no seu ritmo, sem guardas e sem perda de vida:</p>
+      <div class="bp-grid" id="train-list"></div>
+    </div>
+  </div>
+
+  <!-- Modal do Grimório de Protocolos -->
+  <div class="modal-backdrop" id="grimorio-modal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>GRIMÓRIO DE PROTOCOLOS</h3>
+        <button class="dg" id="btn-close-grimorio">FECHAR [X]</button>
+      </div>
+      <div class="man"><b>Cifra de César:</b> desloca cada letra N posições no alfabeto (25 chaves possíveis).</div>
+      <div class="man"><b>Cifra Atbash:</b> espelha o alfabeto: A⇄Z, B⇄Y, C⇄X...</div>
+      <div class="man"><b>Código Morse:</b> cada letra é codificada em sequências únicas de pontos (·) e traços (−).</div>
+      <div class="man"><b>Código A1Z26:</b> troca cada letra pela sua posição numérica no alfabeto (1=A, 2=B ... 26=Z).</div>
+      <div class="man"><b>Vigenère:</b> cifra polialfabética que usa uma palavra-chave repetida para somar deslocamentos.</div>
+      <div class="man"><b>Quadrado de Políbio (5×5):</b> substitui cada letra por suas coordenadas <code>(Linha, Coluna)</code> na grade 5×5 (I/J compartilham célula).</div>
+      <div class="man"><b>Substituição Rúnica:</b> troca letras específicas por números fixos (4=A, 3=E, 1=I, 0=O, 5=S, 7=T).</div>
+      <div class="man"><b>Hash:</b> impressão digital do texto. Mudou 1 caractere, o hash muda por completo.</div>
+    </div>
+  </div>
+
+  <script>
+// Web Audio API synthesizer for EldenCripto (4 procedural tracks + SFX)
+const EldenAudio = (() => {
+  let AC = null;
+  let musOn = false;
+  let trackIdx = 0;
+  let mi = null;
+  let stp = 0;
+
+  const TRACKS = [
+    {
+      name: '1: Cripta dos Servidores',
+      tempo: 270,
+      mel: [
+        440, 0, 440, 493.9, 523.3, 0, 440, 392,
+        349.2, 0, 392, 440, 392, 0, 349.2, 329.6,
+        293.7, 0, 329.6, 349.2, 392, 0, 440, 0,
+        523.3, 493.9, 440, 392, 349.2, 329.6, 293.7, 0
+      ],
+      bass: 146.8,
+      style: 'medieval'
+    },
+    {
+      name: '2: Runas de Neon',
+      tempo: 210,
+      mel: [
+        220, 261.6, 329.6, 440, 392, 329.6, 261.6, 220,
+        196, 246.9, 293.7, 392, 349.2, 293.7, 246.9, 196,
+        174.6, 220, 261.6, 349.2, 329.6, 261.6, 220, 174.6,
+        164.8, 196, 246.9, 329.6, 293.7, 246.9, 196, 164.8
+      ],
+      bass: 110,
+      style: 'synth'
+    },
+    {
+      name: '3: Relógio do Arquiteto',
+      tempo: 310,
+      mel: [
+        523.3, 0, 659.3, 587.3, 523.3, 0, 493.9, 0,
+        440, 0, 523.3, 493.9, 440, 0, 392, 0,
+        349.2, 440, 523.3, 0, 587.3, 523.3, 493.9, 440,
+        392, 0, 493.9, 587.3, 659.3, 0, 523.3, 0
+      ],
+      bass: 130.8,
+      style: 'mystery'
+    },
+    {
+      name: '4: Fuga no Heliporto',
+      tempo: 175,
+      mel: [
+        329.6, 329.6, 0, 392, 440, 0, 392, 329.6,
+        293.7, 293.7, 0, 349.2, 392, 0, 349.2, 293.7,
+        261.6, 293.7, 329.6, 392, 440, 493.9, 523.3, 0,
+        493.9, 440, 392, 349.2, 329.6, 293.7, 261.6, 0
+      ],
+      bass: 164.8,
+      style: 'chase'
+    }
+  ];
+
+  function ctx() {
+    try {
+      if (!AC) {
+        const C = window.AudioContext || window.webkitAudioContext;
+        if (C) AC = new C();
+      }
+      if (AC && AC.state === 'suspended' && typeof AC.resume === 'function') {
+        AC.resume().catch(() => {});
+      }
+      return AC;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function safeRun(fn) {
+    if (!ctx()) return;
+    try {
+      fn();
+    } catch (_) {}
+  }
+
+  function tone(f, d, type, v, delay) {
+    safeRun(() => {
+      const T = AC.currentTime + (delay || 0);
+      const o = AC.createOscillator();
+      const g = AC.createGain();
+      o.type = type || 'square';
+      o.frequency.value = f;
+      g.gain.setValueAtTime(v || 0.05, T);
+      g.gain.exponentialRampToValueAtTime(0.001, T + d);
+      o.connect(g);
+      g.connect(AC.destination);
+      o.start(T);
+      o.stop(T + d);
+    });
+  }
+
+  function pluck(f, d, v) {
+    safeRun(() => {
+      const T = AC.currentTime;
+      const o = AC.createOscillator();
+      const q = AC.createOscillator();
+      const g = AC.createGain();
+      const fl = AC.createBiquadFilter();
+      o.type = 'triangle';
+      q.type = 'sawtooth';
+      o.frequency.value = f;
+      q.frequency.value = f * 1.004;
+      fl.type = 'lowpass';
+      fl.frequency.setValueAtTime(2600, T);
+      fl.frequency.exponentialRampToValueAtTime(500, T + d);
+      g.gain.setValueAtTime(v, T);
+      g.gain.exponentialRampToValueAtTime(0.001, T + d);
+      o.connect(fl);
+      q.connect(fl);
+      fl.connect(g);
+      g.connect(AC.destination);
+      o.start(T);
+      q.start(T);
+      o.stop(T + d);
+      q.stop(T + d);
+    });
+  }
+
+  function flute(f, d, v) {
+    safeRun(() => {
+      const T = AC.currentTime;
+      const o = AC.createOscillator();
+      const l = AC.createOscillator();
+      const lg = AC.createGain();
+      const g = AC.createGain();
+      o.type = 'sine';
+      o.frequency.value = f * 2;
+      l.frequency.value = 5.5;
+      lg.gain.value = f * 0.02;
+      l.connect(lg);
+      lg.connect(o.frequency);
+      g.gain.setValueAtTime(0.001, T);
+      g.gain.linearRampToValueAtTime(v, T + 0.08);
+      g.gain.exponentialRampToValueAtTime(0.001, T + d);
+      o.connect(g);
+      g.connect(AC.destination);
+      o.start(T);
+      l.start(T);
+      o.stop(T + d);
+      l.stop(T + d);
+    });
+  }
+
+  function celesta(f, d, v) {
+    if (!ctx()) return;
+    tone(f, d, 'sine', v, 0);
+    tone(f * 2, d * 0.6, 'triangle', v * 0.4, 0.01);
+  }
+
+  function drum(v, f) {
+    safeRun(() => {
+      const T = AC.currentTime;
+      const o = AC.createOscillator();
+      const g = AC.createGain();
+      o.frequency.setValueAtTime(f, T);
+      o.frequency.exponentialRampToValueAtTime(f / 2.5, T + 0.25);
+      g.gain.setValueAtTime(v, T);
+      g.gain.exponentialRampToValueAtTime(0.001, T + 0.28);
+      o.connect(g);
+      g.connect(AC.destination);
+      o.start(T);
+      o.stop(T + 0.3);
+    });
+  }
+
+  function musicTick() {
+    const tr = TRACKS[trackIdx];
+    const s = stp % 32;
+    const n = tr.mel[s];
+
+    if (tr.style === 'medieval') {
+      if (n) {
+        pluck(n, 0.5, 0.065);
+        if (s >= 16) flute(n, 0.45, 0.032);
+      }
+      if (s % 16 === 0) {
+        tone(tr.bass, 4.4, 'sawtooth', 0.02);
+        tone(tr.bass * 1.5, 4.4, 'sawtooth', 0.012);
+      }
+      if (s % 8 === 0) {
+        drum(0.18, 120);
+        pluck(tr.bass / 2, 0.7, 0.08);
+      }
+      if (s % 8 === 4) drum(0.09, 160);
+    } else if (tr.style === 'synth') {
+      if (n) tone(n, 0.18, 'sawtooth', 0.035);
+      if (s % 4 === 0) tone(tr.bass, 0.22, 'square', 0.04);
+      if (s % 8 === 0) drum(0.16, 100);
+      if (s % 8 === 4) drum(0.1, 180);
+    } else if (tr.style === 'mystery') {
+      if (n) celesta(n, 0.7, 0.045);
+      if (s % 8 === 0) tone(tr.bass, 1.4, 'triangle', 0.045);
+      if (s % 4 === 2) tone(900, 0.03, 'sine', 0.012); // clockwork tick
+    } else if (tr.style === 'chase') {
+      if (n) {
+        tone(n, 0.16, 'square', 0.038);
+        if (s % 2 === 0) pluck(n / 2, 0.16, 0.04);
+      }
+      if (s % 4 === 0) drum(0.22, 115);
+      if (s % 4 === 2) drum(0.12, 175);
+      if (s % 8 === 0) tone(tr.bass, 0.5, 'sawtooth', 0.035);
+    }
+
+    stp++;
+  }
+
+  function startLoop() {
+    clearInterval(mi);
+    mi = setInterval(musicTick, TRACKS[trackIdx].tempo);
+  }
+
+  function toggleMusic() {
+    musOn = !musOn;
+    if (musOn) {
+      ctx();
+      stp = 0;
+      startLoop();
+    } else {
+      clearInterval(mi);
+      mi = null;
+    }
+    return musOn;
+  }
+
+  function cycleTrack() {
+    trackIdx = (trackIdx + 1) % TRACKS.length;
+    if (!musOn) {
+      musOn = true;
+      ctx();
+    }
+    stp = 0;
+    startLoop();
+    return TRACKS[trackIdx].name;
+  }
+
+  function setTrack(idx) {
+    if (idx < 0 || idx >= TRACKS.length) return;
+    trackIdx = idx;
+    if (musOn) {
+      stp = 0;
+      startLoop();
+    }
+  }
+
+  function sWin() {
+    [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.25, 'triangle', 0.07, i * 0.09));
+  }
+
+  function sLose() {
+    tone(130, 0.4, 'sawtooth', 0.09);
+    tone(98, 0.5, 'sawtooth', 0.09, 0.15);
+  }
+
+  function sClick() {
+    tone(660, 0.06, 'square', 0.04);
+  }
+
+  function sStep() {
+    tone(180, 0.03, 'triangle', 0.018);
+  }
+
+  function sScan() {
+    tone(880, 0.08, 'sine', 0.03);
+    tone(1174, 0.1, 'sine', 0.03, 0.09);
+  }
+
+  function sClue() {
+    tone(587.3, 0.1, 'sine', 0.04);
+    tone(880, 0.15, 'triangle', 0.04, 0.08);
+  }
+
+  function sStun() {
+    tone(920, 0.07, 'sine', 0.05);
+    tone(420, 0.14, 'triangle', 0.05, 0.06);
+  }
+
+  function sKill() {
+    tone(240, 0.06, 'sawtooth', 0.06);
+    tone(110, 0.16, 'square', 0.05, 0.05);
+  }
+
+  function sAlert() {
+    tone(780, 0.1, 'square', 0.07);
+    tone(620, 0.12, 'square', 0.07, 0.11);
+  }
+
+  return {
+    init: ctx,
+    toggleMusic,
+    cycleTrack,
+    setTrack,
+    isMusicOn: () => musOn,
+    getTrackName: () => TRACKS[trackIdx].name,
+    getTrackIndex: () => trackIdx,
+    sWin,
+    sLose,
+    sClick,
+    sStep,
+    sScan,
+    sClue,
+    sStun,
+    sKill,
+    sAlert
+  };
+})();
+
+  </script>
+  <script>
+// 2D Point-and-Click Canvas Renderer for EldenCripto
+// 8 Distinct 2D Environments + Patrolling Spy Guards + Exact Color Palette
+
+const PAL = {
+  ink: '#0e0c10',
+  deep: '#07050a',
+  stone: '#1a1620',
+  stone2: '#241e2c',
+  panel: '#15111a',
+  gold: '#d9a94a',
+  gold2: '#f3d58a',
+  goldDark: '#4a3a1c',
+  goldBtn: '#8a6a2a',
+  rune: '#4de1ff',
+  runeDark: '#1d6f80',
+  runeBg: '#0f2530',
+  blood: '#c8412f',
+  bloodDark: '#4a130e',
+  threat: '#ff7a66',
+  ok: '#7ee08a',
+  okBg: '#12281a',
+  txt: '#e9dfc9',
+  black: '#000000'
+};
+
+const EldenScene = (() => {
+  const W = 960;
+  const H = 440;
+  const FLOOR_Y = 330;
+
+  const agent = {
+    x: 150,
+    y: 360,
+    targetX: 150,
+    targetY: 360,
+    dir: 1,
+    moving: false,
+    sneakingToGuard: false,
+    walkPhase: 0,
+    onArrive: null
+  };
+
+  // Patrolling guard per room
+  const guard = {
+    hasGuard: false,
+    x: 560,
+    y: 356,
+    minX: 380,
+    maxX: 700,
+    dir: -1,
+    speed: 58,
+    status: 'active', // 'active' | 'stunned' | 'killed'
+    walkPhase: 0,
+    spotCooldown: 0
+  };
+
+  const particles = Array.from({ length: 34 }, (_, i) => ({
+    x: (i * 97) % W,
+    y: (i * 53) % H,
+    vy: 0.25 + (i % 5) * 0.12,
+    size: (i % 3) + 1.5,
+    isGold: i % 3 === 0
+  }));
+
+  let state = {
+    level: 0,
+    solved: false,
+    openProgress: 0,
+    agentName: 'Agente',
+    hoveredId: null,
+    ordersStatus: [],
+    discoveredClues: {},
+    guardAlert: 0,
+    onGuardSpot: null,
+    storyMode: false,
+    storyLocks: []
+  };
+
+  let hotspots = [];
+  let clickRipples = [];
+  let stepTimer = 0;
+  let keyVec = { x: 0, y: 0 };
+
+  function setKeyVec(kx, ky) {
+    keyVec.x = kx;
+    keyVec.y = ky;
+  }
+
+  function setState(patch) {
+    Object.assign(state, patch);
+  }
+
+  function setupGuard(cfg) {
+    if (!cfg) {
+      guard.hasGuard = false;
+      guard.status = 'none';
+      return;
+    }
+    guard.hasGuard = true;
+    guard.x = cfg.x;
+    guard.y = cfg.y || 356;
+    guard.minX = cfg.minX;
+    guard.maxX = cfg.maxX;
+    guard.dir = cfg.dir || -1;
+    guard.speed = cfg.speed || 58;
+    guard.status = cfg.status || 'active';
+    guard.spotCooldown = 0;
+  }
+
+  function setGuardStatus(st) {
+    guard.status = st;
+  }
+
+  function getGuardStatus() {
+    return guard.hasGuard ? guard.status : 'none';
+  }
+
+  function resetAgent(x, y) {
+    agent.x = x;
+    agent.y = y;
+    agent.targetX = x;
+    agent.targetY = y;
+    agent.dir = 1;
+    agent.moving = false;
+    agent.sneakingToGuard = false;
+    agent.onArrive = null;
+  }
+
+  function moveAgentTo(x, y, onArrive, isSneak) {
+    agent.targetX = Math.max(55, Math.min(W - 55, x));
+    agent.targetY = Math.max(FLOOR_Y + 8, Math.min(H - 22, y));
+    agent.dir = agent.targetX >= agent.x ? 1 : -1;
+    agent.moving = true;
+    agent.sneakingToGuard = !!isSneak;
+    agent.onArrive = onArrive || null;
+  }
+
+  function addRipple(x, y) {
+    clickRipples.push({ x, y, r: 4, alpha: 1 });
+  }
+
+  function update(dt) {
+    if (state.solved && state.openProgress < 1) {
+      state.openProgress = Math.min(1, state.openProgress + dt * 1.4);
+    } else if (!state.solved && state.openProgress > 0) {
+      state.openProgress = 0;
+    }
+
+    // Update patrolling guard
+    if (guard.hasGuard && guard.status === 'active') {
+      if (guard.spotCooldown > 0) guard.spotCooldown -= dt;
+      guard.x += guard.dir * guard.speed * dt;
+      guard.walkPhase += dt * 7;
+      if (guard.x <= guard.minX) {
+        guard.x = guard.minX;
+        guard.dir = 1;
+      } else if (guard.x >= guard.maxX) {
+        guard.x = guard.maxX;
+        guard.dir = -1;
+      }
+
+      // Check if agent walks directly into guard's front vision cone
+      if (!agent.sneakingToGuard && guard.spotCooldown <= 0) {
+        const dx = agent.x - guard.x;
+        const inFront = guard.dir > 0 ? (dx > 12 && dx < 145) : (dx < -12 && dx > -145);
+        const closeY = Math.abs(agent.y - guard.y) < 34;
+        if (inFront && closeY) {
+          guard.spotCooldown = 2.5;
+          agent.moving = false;
+          agent.onArrive = null;
+          // Push agent back safely
+          agent.x = 120;
+          agent.targetX = 120;
+          if (state.onGuardSpot) state.onGuardSpot();
+        }
+      }
+    }
+
+    // Keyboard WASD / Arrow walking
+    if (keyVec.x !== 0 || keyVec.y !== 0) {
+      agent.moving = false;
+      agent.onArrive = null;
+      const len = Math.hypot(keyVec.x, keyVec.y) || 1;
+      const spd = 235;
+      agent.x = Math.max(55, Math.min(W - 55, agent.x + (keyVec.x / len) * spd * dt));
+      agent.y = Math.max(FLOOR_Y + 8, Math.min(H - 22, agent.y + (keyVec.y / len) * (spd * 0.65) * dt));
+      if (keyVec.x !== 0) agent.dir = keyVec.x > 0 ? 1 : -1;
+      agent.walkPhase += dt * 12;
+      stepTimer += dt;
+      if (stepTimer > 0.28) {
+        stepTimer = 0;
+        if (typeof EldenAudio !== 'undefined') EldenAudio.sStep();
+      }
+    } else if (agent.moving) {
+      const dx = agent.targetX - agent.x;
+      const dy = agent.targetY - agent.y;
+      const dist = Math.hypot(dx, dy);
+      const speed = agent.sneakingToGuard ? 290 : 240;
+      if (dist <= speed * dt) {
+        agent.x = agent.targetX;
+        agent.y = agent.targetY;
+        agent.moving = false;
+        agent.sneakingToGuard = false;
+        const cb = agent.onArrive;
+        agent.onArrive = null;
+        if (cb) cb();
+      } else {
+        agent.x += (dx / dist) * speed * dt;
+        agent.y += (dy / dist) * speed * dt;
+        agent.walkPhase += dt * 12;
+        stepTimer += dt;
+        if (stepTimer > 0.28) {
+          stepTimer = 0;
+          if (typeof EldenAudio !== 'undefined') EldenAudio.sStep();
+        }
+      }
+    }
+
+    for (let i = clickRipples.length - 1; i >= 0; i--) {
+      const rp = clickRipples[i];
+      rp.r += dt * 48;
+      rp.alpha -= dt * 2.2;
+      if (rp.alpha <= 0) clickRipples.splice(i, 1);
+    }
+  }
+
+  // ---------- Shared Drawing Primitives ----------
+  function drawBrickWall(ctx, x, y, w, h) {
+    ctx.fillStyle = PAL.stone;
+    ctx.fillRect(x, y, w, h);
+    const bw = 48;
+    const bh = 24;
+    ctx.strokeStyle = PAL.ink;
+    ctx.lineWidth = 2;
+    for (let row = 0; row * bh < h; row++) {
+      const yy = y + row * bh;
+      const offset = (row % 2) * (bw / 2);
+      for (let col = -1; col * bw < w; col++) {
+        const xx = x + col * bw + offset;
+        if ((row + col) % 5 === 0) {
+          ctx.fillStyle = PAL.stone2;
+          ctx.fillRect(xx + 2, yy + 2, bw - 4, bh - 4);
+        }
+        ctx.strokeRect(xx, yy, bw, bh);
+      }
+    }
+  }
+
+  function drawFloor(ctx, yStart, tint) {
+    ctx.fillStyle = tint || PAL.deep;
+    ctx.fillRect(0, yStart, W, H - yStart);
+    ctx.strokeStyle = PAL.stone2;
+    ctx.lineWidth = 2;
+    for (let y = yStart; y < H; y += 26) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+    }
+    for (let i = -4; i <= 14; i++) {
+      const topX = i * 80;
+      const botX = W / 2 + (topX - W / 2) * 1.45;
+      ctx.beginPath(); ctx.moveTo(topX, yStart); ctx.lineTo(botX, H); ctx.stroke();
+    }
+    ctx.fillStyle = PAL.goldDark;
+    ctx.fillRect(0, yStart - 4, W, 6);
+    ctx.fillStyle = PAL.black;
+    ctx.fillRect(0, yStart + 2, W, 2);
+  }
+
+  function drawTorch(ctx, x, y, t) {
+    ctx.fillStyle = PAL.black;
+    ctx.fillRect(x - 5, y, 10, 26);
+    ctx.fillStyle = PAL.goldDark;
+    ctx.fillRect(x - 7, y - 4, 14, 7);
+    const f = Math.sin(t * 11 + x) * 2.5;
+    ctx.fillStyle = PAL.blood;
+    ctx.beginPath(); ctx.moveTo(x - 8, y - 4); ctx.lineTo(x + f, y - 28); ctx.lineTo(x + 8, y - 4); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = PAL.gold;
+    ctx.beginPath(); ctx.moveTo(x - 5, y - 4); ctx.lineTo(x + f * 0.7, y - 20); ctx.lineTo(x + 5, y - 4); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = PAL.gold2;
+    ctx.fillRect(x - 2, y - 10, 4, 6);
+  }
+
+  function drawRunePillar(ctx, x, y, w, h, t, glow) {
+    ctx.fillStyle = PAL.stone2;
+    ctx.fillRect(x, y, w, h);
+    ctx.strokeStyle = PAL.black;
+    ctx.lineWidth = 3;
+    ctx.strokeRect(x, y, w, h);
+    ctx.fillStyle = PAL.goldDark;
+    ctx.fillRect(x - 5, y, w + 10, 12);
+    ctx.fillRect(x - 5, y + h - 14, w + 10, 14);
+    const pulse = 0.55 + 0.45 * Math.sin(t * 3 + x * 0.1);
+    ctx.save();
+    ctx.globalAlpha = pulse;
+    ctx.fillStyle = glow || PAL.rune;
+    ctx.fillRect(x + w / 2 - 2, y + 20, 4, h - 42);
+    ctx.restore();
+  }
+
+  function drawBlastDoor(ctx, x, y, w, h, openProg, isSolved) {
+    ctx.fillStyle = PAL.goldDark;
+    ctx.fillRect(x - 8, y - 8, w + 16, h + 8);
+    ctx.strokeStyle = PAL.black;
+    ctx.lineWidth = 3;
+    ctx.strokeRect(x - 8, y - 8, w + 16, h + 8);
+    ctx.fillStyle = PAL.deep;
+    ctx.fillRect(x, y, w, h);
+    if (openProg > 0.1) {
+      ctx.save();
+      ctx.globalAlpha = 0.22 * openProg;
+      ctx.fillStyle = PAL.ok;
+      ctx.fillRect(x + 6, y + 6, w - 12, h - 6);
+      ctx.restore();
+    }
+    const slide = (w / 2) * openProg;
+    ctx.fillStyle = PAL.stone2;
+    ctx.fillRect(x, y, w / 2 - slide, h);
+    ctx.strokeRect(x, y, w / 2 - slide, h);
+    ctx.fillRect(x + w / 2 + slide, y, w / 2 - slide, h);
+    ctx.strokeRect(x + w / 2 + slide, y, w / 2 - slide, h);
+    if (openProg < 0.85) {
+      ctx.save();
+      ctx.globalAlpha = 1 - openProg;
+      const lx = x + w / 2;
+      const ly = y + h / 2 - 10;
+      ctx.fillStyle = PAL.black;
+      ctx.fillRect(lx - 14, ly - 14, 28, 28);
+      ctx.strokeStyle = isSolved ? PAL.ok : PAL.blood;
+      ctx.lineWidth = 3;
+      ctx.strokeRect(lx - 14, ly - 14, 28, 28);
+      ctx.fillStyle = isSolved ? PAL.ok : PAL.blood;
+      ctx.beginPath(); ctx.arc(lx, ly, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function drawServerRack(ctx, x, y, w, h, t, seed) {
+    ctx.fillStyle = PAL.deep;
+    ctx.fillRect(x, y, w, h);
+    ctx.strokeStyle = PAL.goldDark;
+    ctx.lineWidth = 3;
+    ctx.strokeRect(x, y, w, h);
+    for (let row = 0; row < 6; row++) {
+      const sy = y + 12 + row * 24;
+      ctx.fillStyle = PAL.stone2;
+      ctx.fillRect(x + 6, sy, w - 12, 16);
+      const on = Math.sin(t * 4 + row * 1.7 + seed) > 0;
+      ctx.fillStyle = on ? PAL.rune : PAL.runeDark;
+      ctx.fillRect(x + 10, sy + 5, 6, 5);
+      ctx.fillStyle = row % 3 === 0 ? PAL.gold : PAL.ok;
+      ctx.fillRect(x + w - 18, sy + 5, 5, 5);
+    }
+  }
+
+  function drawGrimoireLectern(ctx, x, y, t) {
+    ctx.fillStyle = PAL.goldDark;
+    ctx.fillRect(x - 6, y - 34, 12, 34);
+    ctx.fillRect(x - 18, y - 6, 36, 8);
+    ctx.fillStyle = PAL.stone2;
+    ctx.fillRect(x - 20, y - 48, 40, 18);
+    ctx.strokeStyle = PAL.gold;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x - 20, y - 48, 40, 18);
+    ctx.fillStyle = PAL.rune;
+    ctx.globalAlpha = 0.65 + 0.35 * Math.sin(t * 4);
+    ctx.fillRect(x - 10, y - 42, 20, 4);
+    ctx.globalAlpha = 1;
+  }
+
+  function drawCluePlaque(ctx, x, y, w, h, clueId, title, t) {
+    const found = !!state.discoveredClues[clueId];
+    ctx.fillStyle = PAL.stone2;
+    ctx.fillRect(x, y, w, h);
+    ctx.strokeStyle = found ? PAL.ok : PAL.gold2;
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(x, y, w, h);
+    ctx.fillStyle = PAL.deep;
+    ctx.fillRect(x + 6, y + 6, w - 12, h - 12);
+    ctx.font = 'bold 10px "Courier New", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = found ? PAL.ok : PAL.gold2;
+    ctx.fillText(title, x + w / 2, y + h / 2 + 3);
+    if (!found) {
+      ctx.fillStyle = PAL.rune;
+      ctx.globalAlpha = 0.5 + 0.5 * Math.sin(t * 5);
+      ctx.fillRect(x + w - 10, y + 4, 6, 6);
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  function drawGuard(ctx, t) {
+    if (!guard.hasGuard) return;
+    const x = Math.round(guard.x);
+    const y = Math.round(guard.y);
+
+    if (guard.status === 'active') {
+      // Red vision cone
+      ctx.save();
+      ctx.fillStyle = 'rgba(200, 65, 47, 0.18)';
+      ctx.beginPath();
+      ctx.moveTo(x + guard.dir * 8, y - 58);
+      ctx.lineTo(x + guard.dir * 145, y - 82);
+      ctx.lineTo(x + guard.dir * 145, y + 6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      const bob = Math.abs(Math.sin(guard.walkPhase)) * 3;
+      const leg = Math.sin(guard.walkPhase) * 6;
+
+      ctx.fillStyle = 'rgba(0,0,0,0.55)';
+      ctx.beginPath(); ctx.ellipse(x, y + 4, 18, 6, 0, 0, Math.PI * 2); ctx.fill();
+
+      ctx.save();
+      ctx.translate(x, y - bob);
+      if (guard.dir < 0) ctx.scale(-1, 1);
+
+      // Legs
+      ctx.fillStyle = PAL.black;
+      ctx.fillRect(-9 + leg * 0.5, -18, 7, 18);
+      ctx.fillRect(2 - leg * 0.5, -18, 7, 18);
+
+      // Heavy Hydra-Net Armor
+      ctx.fillStyle = PAL.bloodDark;
+      ctx.fillRect(-14, -52, 28, 36);
+      ctx.strokeStyle = PAL.black;
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(-14, -52, 28, 36);
+      ctx.fillStyle = PAL.blood;
+      ctx.fillRect(-12, -52, 24, 6);
+
+      // Helmet + Red Visor
+      ctx.fillStyle = PAL.stone2;
+      ctx.fillRect(-10, -72, 20, 20);
+      ctx.strokeRect(-10, -72, 20, 20);
+      ctx.fillStyle = PAL.threat;
+      ctx.fillRect(1, -65, 9, 5);
+
+      // Spear / Rifle
+      ctx.fillStyle = PAL.goldDark;
+      ctx.fillRect(10, -56, 5, 44);
+      ctx.fillStyle = PAL.blood;
+      ctx.fillRect(9, -64, 7, 10);
+
+      ctx.restore();
+
+      ctx.font = 'bold 10px "Courier New", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = PAL.threat;
+      ctx.fillText('GUARDA', x, y - 80);
+
+      hotspots.push({
+        id: 'guard',
+        x: x - 24,
+        y: y - 78,
+        w: 48,
+        h: 82,
+        walkX: x - guard.dir * 34,
+        walkY: y + 4,
+        label: 'Atordoar / Eliminar Guarda',
+        action: 'guard',
+        isSneak: true
+      });
+    } else {
+      // Stunned or Killed guard lying on floor
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.fillStyle = PAL.bloodDark;
+      ctx.fillRect(-26, -14, 52, 16);
+      ctx.strokeStyle = PAL.black;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(-26, -14, 52, 16);
+      ctx.fillStyle = PAL.stone2;
+      ctx.fillRect(14, -18, 16, 16);
+      if (guard.status === 'stunned') {
+        // Spinning stun stars
+        for (let s = 0; s < 3; s++) {
+          const ang = t * 5 + s * 2.1;
+          ctx.fillStyle = s % 2 === 0 ? PAL.rune : PAL.gold2;
+          ctx.fillRect(22 + Math.cos(ang) * 12, -26 + Math.sin(ang) * 5, 4, 4);
+        }
+      }
+      ctx.restore();
+    }
+  }
+
+  function drawAgent(ctx, t) {
+    const x = Math.round(agent.x);
+    const y = Math.round(agent.y);
+    const bob = agent.moving ? Math.abs(Math.sin(agent.walkPhase)) * 4 : Math.sin(t * 2.5) * 1.5;
+    const legSwing = agent.moving ? Math.sin(agent.walkPhase) * 7 : 0;
+
+    ctx.fillStyle = 'rgba(0,0,0,0.55)';
+    ctx.beginPath(); ctx.ellipse(x, y + 4, 18, 6, 0, 0, Math.PI * 2); ctx.fill();
+
+    ctx.save();
+    ctx.translate(x, y - bob);
+    if (agent.dir < 0) ctx.scale(-1, 1);
+
+    ctx.fillStyle = PAL.black;
+    ctx.fillRect(-9 + legSwing * 0.5, -18, 7, 18);
+    ctx.fillRect(2 - legSwing * 0.5, -18, 7, 18);
+    ctx.fillStyle = PAL.goldDark;
+    ctx.fillRect(-9 + legSwing * 0.5, -6, 8, 6);
+    ctx.fillRect(2 - legSwing * 0.5, -6, 8, 6);
+
+    ctx.fillStyle = PAL.stone2;
+    ctx.beginPath();
+    ctx.moveTo(-14, -14); ctx.lineTo(-10, -52); ctx.lineTo(10, -52); ctx.lineTo(14, -14);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = PAL.black;
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    ctx.fillStyle = PAL.gold;
+    ctx.fillRect(-11, -30, 22, 4);
+    ctx.fillRect(-12, -52, 24, 5);
+
+    ctx.fillStyle = PAL.runeBg;
+    ctx.fillRect(-15, -32, 8, 12);
+    ctx.strokeStyle = PAL.rune;
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(-15, -32, 8, 12);
+
+    ctx.fillStyle = PAL.stone;
+    ctx.beginPath();
+    ctx.moveTo(-11, -50); ctx.lineTo(-8, -72); ctx.lineTo(9, -70); ctx.lineTo(11, -50);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = PAL.black;
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    ctx.fillStyle = PAL.rune;
+    ctx.fillRect(1, -63, 9, 4);
+    ctx.fillStyle = PAL.gold2;
+    ctx.fillRect(-2, -68, 4, 3);
+    ctx.restore();
+
+    ctx.font = 'bold 11px "Courier New", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = PAL.black;
+    ctx.fillText(state.agentName, x + 1, y - 82);
+    ctx.fillStyle = PAL.gold2;
+    ctx.fillText(state.agentName, x, y - 83);
+  }
+
+  function drawParticles(ctx, t, isRain) {
+    for (const p of particles) {
+      if (isRain) {
+        const rx = (p.x - t * 40) % W;
+        const ry = (p.y + t * 240 * p.vy) % H;
+        ctx.strokeStyle = PAL.rune;
+        ctx.globalAlpha = 0.25;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(rx < 0 ? rx + W : rx, ry);
+        ctx.lineTo((rx < 0 ? rx + W : rx) - 4, ry + 10);
+        ctx.stroke();
+      } else {
+        const px = (p.x + Math.sin(t + p.y * 0.05) * 10 + W) % W;
+        const py = (p.y - t * 14 * p.vy + H * 10) % FLOOR_Y;
+        ctx.fillStyle = p.isGold ? PAL.gold2 : PAL.rune;
+        ctx.globalAlpha = 0.35 + 0.25 * Math.sin(t * 2 + p.x);
+        ctx.fillRect(px, py, p.size, p.size);
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawHotspotUI(ctx, t) {
+    for (const hs of hotspots) {
+      const isHov = state.hoveredId === hs.id;
+      const pulse = 0.55 + 0.45 * Math.sin(t * 4);
+      const col = hs.action === 'guard' ? PAL.threat : hs.solvedColor && state.solved ? PAL.ok : isHov ? PAL.gold2 : hs.isClue ? PAL.gold : PAL.rune;
+
+      ctx.save();
+      ctx.strokeStyle = col;
+      ctx.lineWidth = isHov ? 3 : 2;
+      ctx.globalAlpha = isHov ? 1 : 0.48 * pulse;
+      const b = 10;
+      const { x, y, w, h } = hs;
+      ctx.beginPath(); ctx.moveTo(x, y + b); ctx.lineTo(x, y); ctx.lineTo(x + b, y); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x + w - b, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w, y + b); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x, y + h - b); ctx.lineTo(x, y + h); ctx.lineTo(x + b, y + h); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x + w - b, y + h); ctx.lineTo(x + w, y + h); ctx.lineTo(x + w, y + h - b); ctx.stroke();
+      ctx.restore();
+
+      if (isHov) {
+        ctx.font = 'bold 12px "Palatino Linotype", Georgia, serif';
+        const label = hs.label.toUpperCase();
+        const tw = ctx.measureText(label).width + 18;
+        const tx = Math.max(8, Math.min(W - tw - 8, x + w / 2 - tw / 2));
+        const ty = Math.max(8, y - 30);
+        ctx.fillStyle = PAL.deep;
+        ctx.fillRect(tx, ty, tw, 22);
+        ctx.strokeStyle = PAL.gold;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(tx, ty, tw, 22);
+        ctx.fillStyle = PAL.gold2;
+        ctx.textAlign = 'center';
+        ctx.fillText(label, tx + tw / 2, ty + 15);
+      }
+    }
+  }
+
+  // ---------- 8 Distinct 2D Environments ----------
+
+  function renderLevel0(ctx, t) {
+    // 1. Sala dos Servidores (César)
+    drawBrickWall(ctx, 0, 0, W, FLOOR_Y);
+    drawFloor(ctx, FLOOR_Y);
+    drawRunePillar(ctx, 22, 40, 32, FLOOR_Y - 40, t, state.solved ? PAL.ok : PAL.rune);
+    drawTorch(ctx, 210, 150, t);
+    drawServerRack(ctx, 250, 120, 78, FLOOR_Y - 120, t, 1);
+    drawServerRack(ctx, 342, 120, 78, FLOOR_Y - 120, t, 4);
+    drawTorch(ctx, 745, 150, t);
+    drawCluePlaque(ctx, 455, 110, 115, 58, 'clue_s1', 'QUADRO DE TURNOS', t);
+
+    ctx.fillStyle = PAL.goldDark;
+    ctx.fillRect(455, FLOOR_Y - 56, 110, 12);
+    ctx.fillRect(465, FLOOR_Y - 44, 10, 44);
+    ctx.fillRect(545, FLOOR_Y - 44, 10, 44);
+    ctx.fillStyle = PAL.stone2;
+    ctx.fillRect(475, FLOOR_Y - 84, 70, 28);
+    ctx.strokeStyle = PAL.rune;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(475, FLOOR_Y - 84, 70, 28);
+
+    drawGrimoireLectern(ctx, 115, FLOOR_Y, t);
+    drawBlastDoor(ctx, 795, 130, 115, FLOOR_Y - 130, state.openProgress, state.solved);
+
+    hotspots = [
+      { id: 'grimorio', x: 87, y: FLOOR_Y - 56, w: 56, h: 58, walkX: 115, walkY: 360, label: 'Grimório de Protocolos', action: 'grimorio' },
+      { id: 'clue_s1', x: 455, y: 110, w: 115, h: 58, walkX: 512, walkY: 350, label: 'Quadro de Turnos (Pista)', action: 'clue', clueId: 'clue_s1', isClue: true },
+      { id: 'radio', x: 455, y: FLOOR_Y - 94, w: 110, h: 94, walkX: 510, walkY: 358, label: 'Rádio dos Guardas (César)', action: 'puzzle' },
+      { id: 'door', x: 790, y: 126, w: 124, h: FLOOR_Y - 126, walkX: 830, walkY: 355, label: state.solved ? 'Avançar para Biblioteca ➤' : 'Porta Blindada (Trancada)', action: 'door', solvedColor: true }
+    ];
+  }
+
+  function renderLevel1(ctx, t) {
+    // 2. Biblioteca Rúnica (Atbash) - Arches & Bookshelves
+    ctx.fillStyle = PAL.ink;
+    ctx.fillRect(0, 0, W, FLOOR_Y);
+    for (let ax = 40; ax < 760; ax += 180) {
+      ctx.fillStyle = PAL.stone;
+      ctx.fillRect(ax, 30, 140, FLOOR_Y - 30);
+      ctx.strokeStyle = PAL.goldDark;
+      ctx.lineWidth = 4;
+      ctx.strokeRect(ax, 30, 140, FLOOR_Y - 30);
+      // Books / Data-scrolls
+      for (let sy = 55; sy < FLOOR_Y - 40; sy += 34) {
+        ctx.fillStyle = PAL.stone2;
+        ctx.fillRect(ax + 12, sy, 116, 22);
+        ctx.fillStyle = sy % 68 === 55 ? PAL.gold : PAL.runeDark;
+        ctx.fillRect(ax + 18, sy + 4, 14, 14);
+        ctx.fillRect(ax + 40, sy + 4, 22, 14);
+        ctx.fillRect(ax + 72, sy + 4, 16, 14);
+      }
+    }
+    drawFloor(ctx, FLOOR_Y, PAL.stone);
+    drawGrimoireLectern(ctx, 110, FLOOR_Y, t);
+
+    // Espelho Rúnico
+    ctx.fillStyle = PAL.goldDark;
+    ctx.fillRect(255, 100, 96, 170);
+    ctx.fillStyle = PAL.runeBg;
+    ctx.fillRect(267, 112, 72, 146);
+    ctx.strokeStyle = PAL.rune;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(267, 112, 72, 146);
+    ctx.font = 'bold 12px "Courier New", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = PAL.rune;
+    ctx.fillText('A ⇄ Z', 303, 185);
+
+    drawCluePlaque(ctx, 575, 115, 110, 58, 'clue_s2', 'SELO DO ARQUITETO', t);
+    drawBlastDoor(ctx, 790, 120, 120, FLOOR_Y - 120, state.openProgress, state.solved);
+
+    hotspots = [
+      { id: 'grimorio', x: 82, y: FLOOR_Y - 56, w: 56, h: 58, walkX: 110, walkY: 360, label: 'Grimório de Protocolos', action: 'grimorio' },
+      { id: 'mirror', x: 255, y: 100, w: 96, h: 170, walkX: 303, walkY: 355, label: 'Espelho Atbash (Puzzle)', action: 'puzzle' },
+      { id: 'clue_s2', x: 575, y: 115, w: 110, h: 58, walkX: 630, walkY: 352, label: 'Selo do Arquiteto (Pista)', action: 'clue', clueId: 'clue_s2', isClue: true },
+      { id: 'door', x: 785, y: 116, w: 128, h: FLOOR_Y - 116, walkX: 830, walkY: 355, label: state.solved ? 'Avançar para Ponte ➤' : 'Porta da Biblioteca (Trancada)', action: 'door', solvedColor: true }
+    ];
+  }
+
+  function renderLevel2(ctx, t) {
+    // 3. Ponte sobre o Fosso de Dados (Transposição / Cítala)
+    ctx.fillStyle = PAL.deep;
+    ctx.fillRect(0, 0, W, H);
+
+    // Glowing data-river chasm below the bridge
+    ctx.fillStyle = PAL.runeBg;
+    ctx.fillRect(0, FLOOR_Y + 30, W, H - FLOOR_Y - 30);
+    for (let rx = 0; rx < W; rx += 60) {
+      const flow = (rx + t * 55) % W;
+      ctx.fillStyle = PAL.rune;
+      ctx.globalAlpha = 0.35;
+      ctx.fillRect(flow, FLOOR_Y + 55, 34, 4);
+      ctx.fillRect((flow + 30) % W, FLOOR_Y + 85, 22, 4);
+    }
+    ctx.globalAlpha = 1;
+
+    // Steel suspension bridge deck
+    ctx.fillStyle = PAL.stone2;
+    ctx.fillRect(0, FLOOR_Y - 6, W, 42);
+    ctx.strokeStyle = PAL.goldDark;
+    ctx.lineWidth = 3;
+    ctx.strokeRect(0, FLOOR_Y - 6, W, 42);
+    // Suspension cables
+    ctx.strokeStyle = PAL.gold;
+    ctx.lineWidth = 2;
+    for (let cx = 120; cx < 820; cx += 140) {
+      ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, FLOOR_Y - 6); ctx.stroke();
+    }
+
+    drawGrimoireLectern(ctx, 110, FLOOR_Y, t);
+
+    // Scytale Cylinder Pedestal
+    ctx.fillStyle = PAL.stone2;
+    ctx.fillRect(405, FLOOR_Y - 96, 130, 90);
+    ctx.strokeStyle = PAL.rune;
+    ctx.lineWidth = 3;
+    ctx.strokeRect(405, FLOOR_Y - 96, 130, 90);
+    ctx.fillStyle = PAL.gold2;
+    ctx.font = 'bold 11px "Courier New", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('MORSE / RÁDIO', 470, FLOOR_Y - 52);
+
+    drawCluePlaque(ctx, 595, 160, 115, 56, 'clue_s3', 'CAIXA DE FUSÍVEIS', t);
+    drawBlastDoor(ctx, 795, 115, 120, FLOOR_Y - 121, state.openProgress, state.solved);
+
+    hotspots = [
+      { id: 'grimorio', x: 82, y: FLOOR_Y - 56, w: 56, h: 58, walkX: 110, walkY: 360, label: 'Grimório de Protocolos', action: 'grimorio' },
+      { id: 'morse', x: 405, y: FLOOR_Y - 96, w: 130, h: 90, walkX: 470, walkY: 358, label: 'Terminal Morse (Puzzle)', action: 'puzzle' },
+      { id: 'clue_s3', x: 595, y: 160, w: 115, h: 56, walkX: 652, walkY: 358, label: 'Caixa de Fusíveis (Pista)', action: 'clue', clueId: 'clue_s3', isClue: true },
+      { id: 'door', x: 790, y: 112, w: 128, h: FLOOR_Y - 118, walkX: 835, walkY: 355, label: state.solved ? 'Avançar para Laboratório ➤' : 'Comporta da Ponte (Trancada)', action: 'door', solvedColor: true }
+    ];
+  }
+
+  function renderLevel3(ctx, t) {
+    // 4. Laboratório Alquímico-Digital (XOR) - Glowing Rune Vats
+    drawBrickWall(ctx, 0, 0, W, FLOOR_Y);
+    drawFloor(ctx, FLOOR_Y);
+    drawGrimoireLectern(ctx, 110, FLOOR_Y, t);
+
+    // 3 Glowing Rune Vats
+    [200, 270, 620].forEach((vx, idx) => {
+      ctx.fillStyle = PAL.deep;
+      ctx.fillRect(vx, 90, 44, FLOOR_Y - 90);
+      ctx.fillStyle = idx === 1 ? PAL.okBg : PAL.runeBg;
+      ctx.fillRect(vx + 6, 110, 32, FLOOR_Y - 120);
+      ctx.strokeStyle = PAL.goldDark;
+      ctx.lineWidth = 3;
+      ctx.strokeRect(vx, 90, 44, FLOOR_Y - 90);
+      // Bubbles
+      const by = FLOOR_Y - 25 - ((t * 40 + idx * 50) % 160);
+      ctx.fillStyle = idx === 1 ? PAL.ok : PAL.rune;
+      ctx.beginPath(); ctx.arc(vx + 22, by, 5, 0, Math.PI * 2); ctx.fill();
+    });
+
+    // Painel XOR
+    ctx.fillStyle = PAL.stone2;
+    ctx.fillRect(360, FLOOR_Y - 105, 190, 105);
+    ctx.strokeStyle = PAL.rune;
+    ctx.lineWidth = 3;
+    ctx.strokeRect(360, FLOOR_Y - 105, 190, 105);
+    ctx.fillStyle = PAL.deep;
+    ctx.fillRect(376, FLOOR_Y - 90, 158, 48);
+    ctx.fillStyle = PAL.gold2;
+    ctx.font = 'bold 12px "Courier New", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('PORTA LÓGICA XOR (⊕)', 455, FLOOR_Y - 62);
+
+    drawCluePlaque(ctx, 680, 130, 105, 58, 'clue_s4', 'NOTA RASGADA', t);
+    drawBlastDoor(ctx, 795, 115, 120, FLOOR_Y - 115, state.openProgress, state.solved);
+
+    hotspots = [
+      { id: 'grimorio', x: 82, y: FLOOR_Y - 56, w: 56, h: 58, walkX: 110, walkY: 360, label: 'Grimório de Protocolos', action: 'grimorio' },
+      { id: 'xorpanel', x: 360, y: FLOOR_Y - 105, w: 190, h: 105, walkX: 455, walkY: 358, label: 'Painel XOR Bit-a-Bit (Puzzle)', action: 'puzzle' },
+      { id: 'clue_s4', x: 680, y: 130, w: 105, h: 58, walkX: 730, walkY: 355, label: 'Ler Nota Rasgada (Pista)', action: 'clue', clueId: 'clue_s4', isClue: true },
+      { id: 'door', x: 790, y: 112, w: 128, h: FLOOR_Y - 112, walkX: 835, walkY: 355, label: state.solved ? 'Avançar para Câmara do Relógio ➤' : 'Porta do Laboratório (Trancada)', action: 'door', solvedColor: true }
+    ];
+  }
+
+  function renderLevel4(ctx, t) {
+    // 5. Câmara do Relógio (Vigenère) - Giant Rotating Brass Gears
+    ctx.fillStyle = PAL.stone;
+    ctx.fillRect(0, 0, W, FLOOR_Y);
+
+    // Giant Clockwork Gears on wall
+    [
+      { x: 260, y: 165, r: 90, sp: 0.25 },
+      { x: 420, y: 120, r: 64, sp: -0.38 },
+      { x: 560, y: 185, r: 78, sp: 0.3 }
+    ].forEach(g => {
+      ctx.save();
+      ctx.translate(g.x, g.y);
+      ctx.rotate(t * g.sp);
+      ctx.strokeStyle = PAL.goldDark;
+      ctx.lineWidth = 10;
+      ctx.beginPath(); ctx.arc(0, 0, g.r, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = PAL.gold;
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(0, 0, g.r - 16, 0, Math.PI * 2); ctx.stroke();
+      for (let i = 0; i < 8; i++) {
+        ctx.rotate(Math.PI / 4);
+        ctx.fillStyle = PAL.goldDark;
+        ctx.fillRect(-6, -g.r - 12, 12, 24);
+      }
+      ctx.restore();
+    });
+
+    drawFloor(ctx, FLOOR_Y);
+    drawGrimoireLectern(ctx, 115, FLOOR_Y, t);
+
+    ctx.fillStyle = PAL.stone2;
+    ctx.fillRect(425, FLOOR_Y - 105, 165, 105);
+    ctx.strokeStyle = PAL.gold2;
+    ctx.lineWidth = 3;
+    ctx.strokeRect(425, FLOOR_Y - 105, 165, 105);
+    ctx.fillStyle = PAL.gold2;
+    ctx.font = 'bold 12px "Courier New", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('CILINDROS VIGENÈRE', 507, FLOOR_Y - 56);
+
+    drawCluePlaque(ctx, 640, 120, 110, 58, 'clue_s5', 'INSCRIÇÃO ANTIGA', t);
+    drawBlastDoor(ctx, 790, 115, 120, FLOOR_Y - 115, state.openProgress, state.solved);
+
+    hotspots = [
+      { id: 'grimorio', x: 87, y: FLOOR_Y - 56, w: 56, h: 58, walkX: 115, walkY: 360, label: 'Grimório de Protocolos', action: 'grimorio' },
+      { id: 'cyl', x: 425, y: FLOOR_Y - 105, w: 165, h: 105, walkX: 507, walkY: 358, label: 'Cilindros de Vigenère (Puzzle)', action: 'puzzle' },
+      { id: 'clue_s5', x: 640, y: 120, w: 110, h: 58, walkX: 695, walkY: 355, label: 'Inscrição Antiga (Pista)', action: 'clue', clueId: 'clue_s5', isClue: true },
+      { id: 'door', x: 785, y: 112, w: 128, h: FLOOR_Y - 112, walkX: 830, walkY: 355, label: state.solved ? 'Avançar para Pátio ➤' : 'Cofre Selado', action: 'door', solvedColor: true }
+    ];
+  }
+
+  function renderLevel5(ctx, t) {
+    // 6. Pátio Interno Sob Holofotes (Quadrado de Políbio 5x5)
+    ctx.fillStyle = PAL.ink;
+    ctx.fillRect(0, 0, W, FLOOR_Y);
+
+    // Battlements silhouette
+    ctx.fillStyle = PAL.stone;
+    for (let bx = 0; bx < W; bx += 64) {
+      ctx.fillRect(bx, 180, 44, FLOOR_Y - 180);
+    }
+    ctx.fillRect(0, 220, W, FLOOR_Y - 220);
+
+    drawFloor(ctx, FLOOR_Y);
+    drawTorch(ctx, 160, 190, t);
+    drawGrimoireLectern(ctx, 115, FLOOR_Y, t);
+
+    // Sweeping searchlights
+    const sweep1 = Math.sin(t * 1.3) * 0.35;
+    const sweep2 = Math.cos(t * 1.1) * 0.35;
+    [{ x: 280, y: 55, ang: sweep1 }, { x: 600, y: 55, ang: sweep2 }].forEach(cam => {
+      ctx.save();
+      ctx.translate(cam.x, cam.y);
+      ctx.rotate(cam.ang);
+      ctx.fillStyle = 'rgba(200, 65, 47, 0.14)';
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-70, 240); ctx.lineTo(70, 240); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    });
+
+    // Polybius Matrix Terminal
+    ctx.fillStyle = PAL.stone2;
+    ctx.fillRect(390, FLOOR_Y - 110, 150, 110);
+    ctx.strokeStyle = PAL.rune;
+    ctx.lineWidth = 3;
+    ctx.strokeRect(390, FLOOR_Y - 110, 150, 110);
+    ctx.fillStyle = PAL.deep;
+    ctx.fillRect(406, FLOOR_Y - 96, 118, 52);
+    ctx.font = 'bold 11px "Courier New", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = PAL.gold2;
+    ctx.fillText('MATRIZ POLÍBIO 5x5', 465, FLOOR_Y - 68);
+
+    drawBlastDoor(ctx, 780, 110, 125, FLOOR_Y - 110, state.openProgress, state.solved);
+
+    hotspots = [
+      { id: 'grimorio', x: 87, y: FLOOR_Y - 56, w: 56, h: 58, walkX: 115, walkY: 360, label: 'Grimório de Protocolos', action: 'grimorio' },
+      { id: 'polybius', x: 390, y: FLOOR_Y - 110, w: 150, h: 110, walkX: 465, walkY: 358, label: 'Matriz de Políbio (Puzzle)', action: 'puzzle' },
+      { id: 'door', x: 775, y: 106, w: 134, h: FLOOR_Y - 106, walkX: 825, walkY: 355, label: state.solved ? 'Entrar no Elevador ➤' : 'Elevador (Trancado)', action: 'door', solvedColor: true }
+    ];
+  }
+
+  function renderLevel6(ctx, t) {
+    // 7. Poço do Elevador Panorâmico (RSA + Chave Privada)
+    ctx.fillStyle = PAL.stone;
+    ctx.fillRect(0, 0, W, FLOOR_Y);
+
+    ctx.fillStyle = PAL.deep;
+    ctx.fillRect(280, 35, 400, 240);
+    const scroll = (t * 90) % 60;
+    ctx.fillStyle = PAL.stone2;
+    for (let sy = -60 + scroll; sy < 280; sy += 60) {
+      ctx.fillRect(280, 35 + sy, 400, 14);
+      ctx.fillStyle = PAL.runeDark;
+      ctx.fillRect(310, 35 + sy + 4, 60, 5);
+      ctx.fillRect(590, 35 + sy + 4, 60, 5);
+      ctx.fillStyle = PAL.stone2;
+    }
+    ctx.fillStyle = PAL.black;
+    for (let gx = 320; gx < 680; gx += 40) ctx.fillRect(gx, 35, 5, 240);
+    ctx.strokeStyle = PAL.goldDark;
+    ctx.lineWidth = 5;
+    ctx.strokeRect(280, 35, 400, 240);
+
+    drawFloor(ctx, FLOOR_Y);
+    drawGrimoireLectern(ctx, 105, FLOOR_Y, t);
+
+    ctx.fillStyle = PAL.stone2;
+    ctx.fillRect(150, 95, 105, 130);
+    ctx.strokeStyle = PAL.gold;
+    ctx.lineWidth = 3;
+    ctx.strokeRect(150, 95, 105, 130);
+    ctx.font = 'bold 10px "Courier New", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = PAL.gold2;
+    ctx.fillText('REGISTRO RSA', 202, 118);
+    ctx.fillStyle = PAL.rune;
+    ctx.fillText('PUB ⇄ PRIV', 202, 164);
+
+    ctx.fillStyle = PAL.goldDark;
+    ctx.fillRect(430, FLOOR_Y - 50, 100, 50);
+    ctx.fillStyle = state.solved ? PAL.okBg : PAL.runeBg;
+    ctx.fillRect(448, FLOOR_Y - 92, 64, 42);
+    ctx.strokeStyle = state.solved ? PAL.ok : PAL.gold2;
+    ctx.lineWidth = 3;
+    ctx.strokeRect(448, FLOOR_Y - 92, 64, 42);
+    ctx.fillStyle = state.solved ? PAL.ok : PAL.gold2;
+    ctx.fillText(state.solved ? 'ABERTO' : 'RSA + PUB', 480, FLOOR_Y - 68);
+
+    drawBlastDoor(ctx, 790, 115, 115, FLOOR_Y - 115, state.openProgress, state.solved);
+
+    hotspots = [
+      { id: 'grimorio', x: 77, y: FLOOR_Y - 56, w: 56, h: 58, walkX: 105, walkY: 360, label: 'Grimório de Protocolos', action: 'grimorio' },
+      { id: 'registry', x: 150, y: 95, w: 105, h: 130, walkX: 202, walkY: 355, label: 'Registro RSA & Pares (Puzzle)', action: 'puzzle' },
+      { id: 'pkg', x: 430, y: FLOOR_Y - 96, w: 100, h: 96, walkX: 480, walkY: 358, label: 'Pacote Selado RSA (Puzzle)', action: 'puzzle' },
+      { id: 'door', x: 785, y: 112, w: 124, h: FLOOR_Y - 112, walkX: 830, walkY: 355, label: state.solved ? 'Subir ao Heliporto ➤' : 'Saída do Elevador (Selada)', action: 'door', solvedColor: true }
+    ];
+  }
+
+  function renderLevel7(ctx, t) {
+    // 8. Heliporto no Topo da Torre (Hash + Selo Mestre)
+    ctx.fillStyle = PAL.ink;
+    ctx.fillRect(0, 0, W, FLOOR_Y);
+
+    ctx.fillStyle = PAL.stone;
+    [60, 180, 310, 620, 740, 860].forEach((sx, idx) => {
+      const sh = 120 + (idx % 3) * 45;
+      ctx.fillRect(sx, FLOOR_Y - sh, 64, sh);
+      ctx.fillStyle = PAL.rune;
+      ctx.globalAlpha = 0.35;
+      ctx.fillRect(sx + 28, FLOOR_Y - sh + 12, 4, sh - 20);
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = PAL.stone;
+    });
+
+    drawFloor(ctx, FLOOR_Y);
+    drawGrimoireLectern(ctx, 95, FLOOR_Y, t);
+
+    ctx.save();
+    ctx.translate(820, 215 + Math.sin(t * 2) * (state.solved ? 6 : 1));
+    ctx.fillStyle = PAL.stone2;
+    ctx.fillRect(-65, -20, 110, 42);
+    ctx.fillRect(-105, -8, 45, 14);
+    ctx.strokeStyle = PAL.gold;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(-65, -20, 110, 42);
+    ctx.fillStyle = PAL.runeDark;
+    ctx.fillRect(10, -14, 30, 22);
+    const rotorW = Math.cos(t * (state.solved ? 26 : 5)) * 90;
+    ctx.fillStyle = PAL.gold2;
+    ctx.fillRect(-10 - Math.abs(rotorW), -28, Math.abs(rotorW) * 2, 4);
+    ctx.restore();
+
+    ctx.fillStyle = PAL.stone2;
+    ctx.fillRect(360, FLOOR_Y - 120, 175, 120);
+    ctx.strokeStyle = PAL.rune;
+    ctx.lineWidth = 3;
+    ctx.strokeRect(360, FLOOR_Y - 120, 175, 120);
+    ctx.fillStyle = PAL.deep;
+    ctx.fillRect(376, FLOOR_Y - 104, 143, 62);
+
+    for (let i = 0; i < 4; i++) {
+      const st = state.ordersStatus[i] || 'pending';
+      ctx.fillStyle = st === 'ok' ? PAL.ok : st === 'bad' ? PAL.blood : PAL.gold;
+      ctx.fillRect(388 + i * 33, FLOOR_Y - 82, 22, 22);
+      ctx.strokeStyle = PAL.black;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(388 + i * 33, FLOOR_Y - 82, 22, 22);
+    }
+
+    drawBlastDoor(ctx, 640, 120, 115, FLOOR_Y - 120, state.openProgress, state.solved);
+
+    hotspots = [
+      { id: 'grimorio', x: 67, y: FLOOR_Y - 56, w: 56, h: 58, walkX: 95, walkY: 360, label: 'Grimório de Protocolos', action: 'grimorio' },
+      { id: 'audit', x: 360, y: FLOOR_Y - 120, w: 175, h: 120, walkX: 447, walkY: 358, label: 'Terminal Hash & Selo Final (Puzzle)', action: 'puzzle' },
+      { id: 'door', x: 635, y: 116, w: 124, h: FLOOR_Y - 116, walkX: 685, walkY: 355, label: state.solved ? 'Embarcar no Helicóptero ➤' : 'Portão do Heliporto (Bloqueado)', action: 'door', solvedColor: true }
+    ];
+  }
+
+  const RENDERERS = [
+    renderLevel0,
+    renderLevel1,
+    renderLevel2,
+    renderLevel3,
+    renderLevel4,
+    renderLevel5,
+    renderLevel6,
+    renderLevel7
+  ];
+
+  function drawStoryLocks(ctx, t) {
+    if (!state.storyMode || !state.storyLocks || !state.storyLocks.length) return;
+    const positions = [195, 315, 620];
+    state.storyLocks.forEach((lk, i) => {
+      const lx = positions[i % positions.length];
+      const ly = FLOOR_Y - 64;
+      const unlocked = !!lk.unlocked;
+      const pulse = 0.65 + 0.35 * Math.sin(t * 5 + i);
+
+      ctx.save();
+      ctx.fillStyle = PAL.panel;
+      ctx.fillRect(lx - 22, ly, 44, 64);
+      ctx.strokeStyle = unlocked ? PAL.ok : PAL.blood;
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(lx - 22, ly, 44, 64);
+
+      ctx.fillStyle = unlocked ? PAL.okBg : PAL.bloodDark;
+      ctx.fillRect(lx - 15, ly + 8, 30, 26);
+
+      ctx.fillStyle = unlocked ? PAL.ok : `rgba(255, 122, 102, ${pulse})`;
+      ctx.font = 'bold 10px "Courier New", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(unlocked ? 'OK' : `LOCK ${i + 1}`, lx, ly + 25);
+
+      ctx.fillStyle = PAL.gold2;
+      ctx.fillText(`TRAVA ${i + 1}`, lx, ly - 6);
+      ctx.restore();
+
+      hotspots.push({
+        id: 'story_lock_' + i,
+        x: lx - 24,
+        y: ly - 4,
+        w: 48,
+        h: 68,
+        walkX: lx,
+        walkY: 364,
+        label: unlocked ? `Trava ${i + 1} Desativada ✓` : `[E] Enigma de Malakor #${i + 1}`,
+        action: 'story_lock',
+        lockIndex: i
+      });
+    });
+  }
+
+  function getNearestHotspot() {
+    let best = null;
+    let bestDist = 95;
+    for (const hs of hotspots) {
+      const d = Math.hypot(agent.x - hs.walkX, agent.y - hs.walkY);
+      if (d < bestDist) {
+        bestDist = d;
+        best = hs;
+      }
+    }
+    return best;
+  }
+
+  function render(ctx, t) {
+    ctx.clearRect(0, 0, W, H);
+    const fn = RENDERERS[state.level] || renderLevel0;
+    fn(ctx, t);
+    drawStoryLocks(ctx, t);
+
+    drawParticles(ctx, t, state.level === 7);
+    drawGuard(ctx, t);
+    drawAgent(ctx, t);
+    drawHotspotUI(ctx, t);
+
+    const near = !state.hoveredId ? getNearestHotspot() : null;
+    if (near) {
+      ctx.save();
+      ctx.font = 'bold 11px "Courier New", monospace';
+      const label = '[E] ' + near.label.replace(/^\[E\]\s*/, '');
+      const tw = ctx.measureText(label).width + 16;
+      const bx = Math.max(8, Math.min(W - tw - 8, near.walkX - tw / 2));
+      const by = Math.max(12, near.y - 26);
+      ctx.fillStyle = 'rgba(14,12,16,0.92)';
+      ctx.fillRect(bx, by, tw, 22);
+      ctx.strokeStyle = PAL.gold;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(bx, by, tw, 22);
+      ctx.fillStyle = PAL.gold2;
+      ctx.textAlign = 'center';
+      ctx.fillText(label, bx + tw / 2, by + 15);
+      ctx.restore();
+    }
+
+    for (const rp of clickRipples) {
+      ctx.save();
+      ctx.globalAlpha = rp.alpha;
+      ctx.strokeStyle = PAL.rune;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    if (!state.solved && state.guardAlert > 0.7) {
+      ctx.save();
+      ctx.globalAlpha = (state.guardAlert - 0.7) * 0.6 * (0.5 + 0.5 * Math.sin(t * 8));
+      ctx.strokeStyle = PAL.blood;
+      ctx.lineWidth = 14;
+      ctx.strokeRect(0, 0, W, H);
+      ctx.restore();
+    }
+  }
+
+  function hitTest(x, y) {
+    for (let i = hotspots.length - 1; i >= 0; i--) {
+      const hs = hotspots[i];
+      if (x >= hs.x && x <= hs.x + hs.w && y >= hs.y && y <= hs.y + hs.h) {
+        return hs;
+      }
+    }
+    return null;
+  }
+
+  return {
+    W,
+    H,
+    FLOOR_Y,
+    setState,
+    setKeyVec,
+    getNearestHotspot,
+    setupGuard,
+    setGuardStatus,
+    getGuardStatus,
+    resetAgent,
+    moveAgentTo,
+    addRipple,
+    update,
+    render,
+    hitTest
+  };
+})();
+
+  </script>
+  <script>
+// Point & Click 2D Game Controller for EldenCripto
+// 8 Distinct Ciphers + 8 Environments + Spy Guard Stealth/Takedown + 4 Music Tracks
+(() => {
+  const $ = id => document.getElementById(id);
+
+  const esc = s => s.replace(/[&<>"']/g, c => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  }[c]));
+
+  const AL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const cc = (s, k) => s.replace(/[A-Z]/g, c => AL[(AL.indexOf(c) + k + 260) % 26]);
+  const atbash = s => s.replace(/[A-Z]/g, c => AL[25 - AL.indexOf(c)]);
+
+  function vigenere(text, key, decrypt) {
+    const cleanKey = key.toUpperCase().replace(/[^A-Z]/g, '');
+    if (!cleanKey) return text;
+    let ki = 0;
+    return text.replace(/[A-Z]/g, c => {
+      const shift = AL.indexOf(cleanKey[ki % cleanKey.length]);
+      ki++;
+      return AL[(AL.indexOf(c) + (decrypt ? -shift : shift) + 260) % 26];
+    });
+  }
+
+  function modPow(base, exp, mod) {
+    let res = 1;
+    base = base % mod;
+    while (exp > 0) {
+      if (exp % 2 === 1) res = (res * base) % mod;
+      exp = Math.floor(exp / 2);
+      base = (base * base) % mod;
+    }
+    return res;
+  }
+
+  function H(s) {
+    let h = 2166136261;
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0).toString(16).toUpperCase().padStart(8, '0');
+  }
+
+  const sh = a => {
+    a = a.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = (Math.random() * (i + 1)) | 0;
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+
+  // Run-specific Blue Prince Master Variables
+  let runShift = 7;
+  let runVigKey = 'RUNA';
+  let runRsaPin = 14;
+
+  // Game state
+  let P = 'Agente';
+  let lvl = 0;
+  let maxUnlocked = 0;
+  let solvedRooms = new Set();
+  let roomGuardState = {}; // { [lvl]: 'active' | 'stunned' | 'killed' }
+  let hp = 100;
+  let t = 0;
+  let tmax = 1;
+  let solved = false;
+  let over = false;
+  let activeScreen = 's-start';
+  let discoveredClues = {};
+
+  // Story mode state
+  let storyMode = false;
+  let trainingMode = false;
+  let trainIdx = 0;
+  let roomStoryLocks = {};
+
+  const MALAKOR_LINES = [
+    'Malakor: "Bem-vindo ao meu labirinto, agente. Você nunca decifrará os servidores a tempo!"',
+    'Malakor: "Nada mal... mas na Biblioteca Rúnica dobrei os selos de proteção. Tente acompanhar!"',
+    'Malakor: "A Ponte de Dados está cheia de travas extras. Cada passo errado chama meus sentinelas."',
+    'Malakor: "No Laboratório XOR você precisará mais que sorte. Minhas chaves mudam a cada câmara!"',
+    'Malakor: "O Relógio Vigenère já está contando contra você. Desista e entregue o Grimório!"',
+    'Malakor: "Quase no elevador? Impossível! Ativei três bloqueios criptográficos nesta torre!"',
+    'Malakor: "Você chegou ao Poço RSA... mas minhas equações modulares serão seu túmulo!"',
+    'Malakor: "Não! O Heliporto! Quebre meus últimos 3 selos e enfrente o Selo Mestre se for capaz!"'
+  ];
+
+  function generateStoryLocks(levelIndex) {
+    const count = levelIndex < 2 ? 1 : levelIndex < 5 ? 2 : 3;
+    const locks = [];
+    const MORSE_MAP = {
+      A: '·−', B: '−···', C: '−·−·', D: '−··', E: '·', F: '··−·',
+      G: '−−·', H: '····', I: '··', J: '·−−−', K: '−·−', L: '·−··',
+      M: '−−', N: '−·', O: '−−−', P: '·−−·', Q: '−−·−', R: '·−·',
+      S: '···', T: '−', U: '··−', V: '···−', W: '·−−', X: '−··−',
+      Y: '−·−−', Z: '−−··'
+    };
+
+    for (let i = 0; i < count; i++) {
+      const tier = levelIndex + i;
+      if (tier % 4 === 0) {
+        const words = ['LUZ', 'SOL', 'CHAVE', 'PORTA', 'FUGA'];
+        const plain = words[(levelIndex + i) % words.length];
+        const shift = 2 + (levelIndex % 5) + i;
+        locks.push({
+          unlocked: false,
+          title: `Trava de Malakor #${i + 1} (César +${shift})`,
+          story: `Desfaça o deslocamento de <b>-${shift}</b> posições no alfabeto para desativar esta trava.`,
+          cipher: caesar(plain, shift),
+          extra: `Alfabeto: A B C D E F G H I J K L M N O P Q R S T U V W X Y Z`,
+          answer: plain,
+          hint: `Volte ${shift} letras para trás no alfabeto.`
+        });
+      } else if (tier % 4 === 1) {
+        const words = ['REDE', 'VIDA', 'ELDO', 'RUNA', 'ALVO'];
+        const plain = words[(levelIndex + i) % words.length];
+        locks.push({
+          unlocked: false,
+          title: `Trava de Malakor #${i + 1} (Atbash)`,
+          story: `Espelhe as letras (A⇄Z, B⇄Y, C⇄X...) para destravar o painel.`,
+          cipher: atbash(plain),
+          extra: `A⇄Z B⇄Y C⇄X D⇄W E⇄V F⇄U G⇄T H⇄S I⇄R J⇄Q K⇄P L⇄O M⇄N`,
+          answer: plain,
+          hint: `Use o espelho simétrico A⇄Z.`
+        });
+      } else if (tier % 4 === 2) {
+        const words = ['ABRIR', 'NOITE', 'LIVRE', 'SALVO'];
+        const plain = words[(levelIndex + i) % words.length];
+        const morse = plain.split('').map(c => MORSE_MAP[c]).join('   ');
+        locks.push({
+          unlocked: false,
+          title: `Trava de Malakor #${i + 1} (Código Morse)`,
+          story: `Decifre o sinal Morse interceptado na trava de Malakor.`,
+          cipher: morse,
+          extra: Object.entries(MORSE_MAP).filter(([k]) => plain.includes(k) || 'AEIOURSTLN'.includes(k)).map(([k, v]) => `${k}:${v}`).join(' · '),
+          answer: plain,
+          hint: `Cada letra está separada por espaço.`
+        });
+      } else {
+        const words = ['FUGA', 'SELO', 'CODEX', 'PORTAL'];
+        const plain = words[(levelIndex + i) % words.length];
+        const nums = plain.split('').map(c => AL.indexOf(c) + 1).join(' - ');
+        locks.push({
+          unlocked: false,
+          title: `Trava de Malakor #${i + 1} (Código A1Z26)`,
+          story: `Cada número representa a posição da letra no alfabeto (1=A, 2=B, 3=C ... 26=Z).`,
+          cipher: nums,
+          extra: `1=A 2=B 3=C 4=D 5=E 6=F 7=G 8=H 9=I 10=J 11=K 12=L 13=M 14=N 15=O 16=P 17=Q 18=R 19=S 20=T 21=U 22=V 23=W 24=X 25=Y 26=Z`,
+          answer: plain,
+          hint: `Converta cada número na letra correspondente.`
+        });
+      }
+    }
+    return locks;
+  }
+
+  function openStoryLock(lockIndex) {
+    const locks = roomStoryLocks[lvl] || [];
+    const lk = locks[lockIndex];
+    if (!lk) return;
+    if (lk.unlocked) {
+      say(`<em>${P}</em>: "Esta trava de Malakor (#${lockIndex + 1}) já foi desativada."`);
+      return;
+    }
+    $('modal-title').textContent = lk.title;
+    $('ms').innerHTML = lk.story;
+    $('pk').innerHTML = `<span class="mono">SINAL INTERCEPTADO</span><div class="cipher">${lk.cipher}</div><div class="man" style="font-size:.8rem">${lk.extra}</div>`;
+    $('tool').innerHTML = `
+      <div class="row">
+        <input type="text" id="sl-in" placeholder="Digite o código..." autocomplete="off" style="text-transform:uppercase">
+        <button type="button" class="rn" id="sl-ok">DESATIVAR TRAVA</button>
+      </div>`;
+    const submit = () => {
+      if ($('sl-in').value.trim().toUpperCase() === lk.answer) {
+        lk.unlocked = true;
+        EldenScene.setState({ storyLocks: locks });
+        EldenAudio.sOk();
+        closeModal('puzzle-modal');
+        const rem = locks.filter(x => !x.unlocked).length;
+        if (rem === 0) {
+          say(`<b>[MALAKOR]</b>: "Impossível! Você desativou todas as minhas travas desta câmara! Mas o terminal principal ainda vai te deter!"`);
+          fb('ok', 'Todas as travas da sala foram desativadas! Terminal Principal liberado!');
+        } else {
+          say(`<em>${P}</em>: "Trava #${lockIndex + 1} desativada! Restam <b>${rem}</b> trava(s) nesta sala."`);
+          fb('ok', `Trava #${lockIndex + 1} desativada! (${rem} restante(s))`);
+        }
+      } else {
+        lose('Código incorreto na trava de Malakor! ' + lk.hint);
+      }
+    };
+    $('sl-ok').onclick = submit;
+    $('sl-in').onkeydown = e => { if (e.key === 'Enter') submit(); };
+    openModal('puzzle-modal');
+  }
+
+  const CLUE_DEFS = {
+    clue_s1: {
+      room: 'Câmara 1: Sala dos Servidores',
+      title: 'Quadro de Turnos',
+      text: () => `Registro da Guarda: o deslocamento desta câmara é <b>S = ${runShift}</b>. Guarde este número para o Selo Final.`
+    },
+    clue_s2: {
+      room: 'Câmara 2: Biblioteca Rúnica',
+      title: 'Selo do Arquiteto',
+      text: () => `Gravado em bronze: "No Espelho Atbash, A⇄Z. O primeiro dígito do PIN RSA futuro é <b>${Math.floor(runRsaPin / 10)}</b>."`
+    },
+    clue_s3: {
+      room: 'Câmara 3: Ponte de Dados',
+      title: 'Caixa de Fusíveis',
+      text: () => `Etiqueta técnica: <code>0101 ⊕ 0011 = 0110</code>. Bits iguais = 0; bits diferentes = 1.`
+    },
+    clue_s4: {
+      room: 'Câmara 4: Laboratório XOR',
+      title: 'Nota Rasgada',
+      text: () => `Anotação do Agente K: "A palavra-chave dos cilindros de Vigenère na Câmara 5 é <b>${runVigKey}</b>."`
+    },
+    clue_s5: {
+      room: 'Câmara 5: Câmara do Relógio',
+      title: 'Inscrição Antiga',
+      text: () => `Fórmula do Selo Mestre: <code>[DESLOCAMENTO_SALA1]-[CHAVE_VIGENERE]-[PIN_RSA]</code>.`
+    }
+  };
+
+  const canvas = $('game-canvas');
+  const ctx = canvas.getContext('2d');
+  const aimCanvas = $('aim-canvas');
+  const aimCtx = aimCanvas.getContext('2d');
+  let lastTs = performance.now();
+
+  // QTE & Takedown Minigame state
+  let qteTimer = null;
+  let qteLeft = 0;
+  const QTE_MAX = 3.5;
+
+  let tdState = {
+    active: false,
+    mode: 'stun', // 'stun' | 'kill'
+    ambush: false,
+    timeLeft: 7,
+    maxTime: 7,
+    mouseX: 480,
+    mouseY: 220,
+    targetX: 480,
+    targetY: 195,
+    ringRadius: 65,
+    elapsed: 0
+  };
+
+  function frameLoop(ts) {
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+    if (activeScreen === 's-game') {
+      EldenScene.setState({ guardAlert: tmax > 0 ? 1 - (t / tmax) : 0 });
+      EldenScene.update(dt);
+      EldenScene.render(ctx, ts / 1000);
+    } else if (activeScreen === 's-takedown' && tdState.active) {
+      updateTakedown(dt);
+      renderTakedown(ts / 1000);
+    }
+    requestAnimationFrame(frameLoop);
+  }
+  requestAnimationFrame(frameLoop);
+
+  function show(id) {
+    activeScreen = id;
+    document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
+  }
+
+  function say(text) {
+    $('dialogue').innerHTML = text;
+  }
+
+  function fb(c, m, l) {
+    const html = m + (l ? `<small>Lição aprendida: ${l}</small>` : '');
+    ['fb', 'modal-fb'].forEach(id => {
+      const el = $(id);
+      if (!el) return;
+      el.className = c ? 'fb ' + c : 'fb';
+      el.innerHTML = c ? html : '';
+    });
+  }
+
+  function setHp() {
+    $('hp').textContent = hp;
+    $('hpb').style.width = hp + '%';
+    $('hpb').style.background = hp > 50 ? 'var(--ok)' : hp > 25 ? 'var(--gold)' : 'var(--blood)';
+  }
+
+  function openModal(id) { $(id).classList.add('open'); }
+  function closeModal(id) { $(id).classList.remove('open'); }
+  function closeAllModals() {
+    ['puzzle-modal', 'grimorio-modal', 'notebook-modal', 'map-modal', 'guard-modal', 'train-modal'].forEach(closeModal);
+  }
+
+  function openPuzzleIfClear() {
+    if (EldenScene.getGuardStatus() === 'active') {
+      EldenAudio.sAlert();
+      say(`<em>${P}</em>: "Há um guarda patrulhando esta câmara! Clique nele para <b>atordoar</b> ou <b>eliminar</b> silenciosamente antes de usar o terminal."`);
+      fb('err', 'Guarda ativo na sala! Neutralize o sentinela primeiro.');
+      return;
+    }
+    if (storyMode) {
+      const locks = roomStoryLocks[lvl] || [];
+      const remaining = locks.filter(x => !x.unlocked).length;
+      if (remaining > 0) {
+        EldenAudio.sAlert();
+        say(`<b>[BLOQUEIO DE MALAKOR]</b>: "O terminal principal está trancado! Caminhe pela sala e desative as <b>${remaining}</b> trava(s) de Malakor primeiro."`);
+        fb('err', `Desative as ${remaining} trava(s) da sala antes do Terminal Principal!`);
+        return;
+      }
+    }
+    const v = L[lvl];
+    $('modal-title').textContent = v.title;
+    $('ms').innerHTML = v.story.replace(/\[N\]/g, P);
+    if (!solved) v.setup();
+    openModal('puzzle-modal');
+  }
+
+  function updateClueCount() {
+    $('clue-count').textContent = Object.keys(discoveredClues).length;
+  }
+
+  function discoverClue(clueId) {
+    const def = CLUE_DEFS[clueId];
+    if (!def) return;
+    const isNew = !discoveredClues[clueId];
+    discoveredClues[clueId] = true;
+    EldenScene.setState({ discoveredClues: { ...discoveredClues } });
+    updateClueCount();
+    if (isNew) EldenAudio.sClue();
+    say(`<b>[PISTA ANOTADA: ${def.title}]</b> ${def.text()}`);
+  }
+
+  function openNotebook() {
+    const box = $('notebook-list');
+    const keys = Object.keys(discoveredClues);
+    if (keys.length === 0) {
+      box.innerHTML = `<div class="pk">Nenhuma pista registrada ainda. Clique nas placas douradas nas câmaras 2D!</div>`;
+    } else {
+      box.innerHTML = keys.map(k => {
+        const d = CLUE_DEFS[k];
+        return `<div class="man"><b>${d.room} — ${d.title}:</b><br>${d.text()}</div>`;
+      }).join('');
+    }
+    openModal('notebook-modal');
+  }
+
+  function openMap() {
+    const grid = $('bp-grid');
+    grid.innerHTML = L.map((room, i) => {
+      const isSolved = solvedRooms.has(i);
+      const isCur = i === lvl;
+      const isUnlocked = i <= maxUnlocked;
+      const cls = ['bp-room', isSolved ? 'done' : '', isCur ? 'cur' : '', !isUnlocked ? 'locked' : ''].filter(Boolean).join(' ');
+      const status = isCur ? 'ATUAL' : isSolved ? 'RESOLVIDA' : isUnlocked ? 'ABERTA' : 'SELADA';
+      return `<div class="${cls}" data-room="${i}"><b>${i + 1}. ${room.short}</b><br><small style="color:var(--rune)">${status}</small></div>`;
+    }).join('');
+
+    grid.querySelectorAll('.bp-room:not(.locked)').forEach(el => {
+      el.onclick = () => {
+        const target = +el.dataset.room;
+        closeModal('map-modal');
+        if (target !== lvl) {
+          lvl = target;
+          loadLevel();
+        }
+      };
+    });
+    openModal('map-modal');
+  }
+
+  function win(m, l) {
+    if (trainingMode) {
+      EldenAudio.sOk();
+      fb('ok', m, l);
+      $('tool').innerHTML = `
+        <div class="man" style="border-color:var(--ok);background:var(--ok-bg)"><b>Treino concluído!</b> ${l || ''}</div>
+        <div class="row" style="margin-top:10px">
+          <button type="button" class="rn" id="tr-again">GERAR NOVO DESAFIO</button>
+          <button type="button" id="tr-pick">ESCOLHER OUTRA CIFRA</button>
+        </div>`;
+      $('tr-again').onclick = () => startTrainingCipher(trainIdx);
+      $('tr-pick').onclick = () => { closeModal('puzzle-modal'); openModal('train-modal'); };
+      return;
+    }
+    solved = true;
+    solvedRooms.add(lvl);
+    maxUnlocked = Math.max(maxUnlocked, Math.min(L.length - 1, lvl + 1));
+    EldenScene.setState({ solved: true });
+    fb('ok', m, l);
+    say(`<em>${P}</em>: Câmara destravada! Clique na porta aberta ou em "Próxima Câmara".`);
+    $('nextb').style.display = 'inline-block';
+    $('hintb').disabled = true;
+    EldenAudio.sWin();
+  }
+
+  function lose(m) {
+    if (trainingMode) {
+      EldenAudio.sAlert();
+      fb('err', m + ' (Modo Treino: sem perda de vida, tente novamente!)');
+      return;
+    }
+    hp = Math.max(0, hp - 25);
+    setHp();
+    EldenAudio.sLose();
+    $('s-game').classList.remove('shake');
+    void $('s-game').offsetWidth;
+    $('s-game').classList.add('shake');
+
+    if (hp === 0) {
+      over = true;
+      closeAllModals();
+      $('e-ico').textContent = 'GAME OVER';
+      $('e-t').textContent = 'A rede foi comprometida';
+      $('e-s').textContent = 'Os guardas da Hydra-Net capturaram ' + P;
+      $('e-x').textContent = 'Mas todo grande agente aprende com a derrota. Releia o Grimório e tente outra vez.';
+      fb('err', m + ' Integridade zerada...');
+      setTimeout(() => show('s-end'), 1800);
+    } else {
+      fb('err', m);
+    }
+  }
+
+  function hint() {
+    if (solved || over) return;
+    hp = Math.max(10, hp - 10);
+    setHp();
+    fb('info', 'Dica: ' + L[lvl].hint);
+  }
+
+  function renderInventory(items) {
+    const box = $('inv-list');
+    box.innerHTML = '';
+    const allItems = [
+      { label: 'Dardo PEM', desc: 'Arma não-letal: atordoa guardas silenciosamente.' },
+      { label: 'Lâmina Rúnica', desc: 'Arma furtiva: elimina sentinelas da Hydra-Net.' },
+      ...items
+    ];
+    allItems.forEach(item => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'inv-item';
+      btn.textContent = item.label;
+      btn.title = item.desc;
+      btn.onclick = () => say(`<b>[${item.label}]</b> ${item.desc}`);
+      box.appendChild(btn);
+    });
+  }
+
+  setInterval(() => {
+    if (activeScreen !== 's-game' || solved || over) return;
+    t--;
+    $('tmb').style.width = Math.max(0, (t / tmax) * 100) + '%';
+    if (t <= 0) {
+      t = tmax;
+      $('tmb').style.width = '100%';
+      closeAllModals();
+      EldenAudio.sAlert();
+      say(`<em>${P}</em>: "Um guarda da patrulha acabou de me alcançar! Preciso abatê-lo agora ou serei capturado!"`);
+      startTakedownMinigame('kill', true);
+    }
+  }, 1000);
+
+  // ---------- 8 Distinct Ciphers & Environments ----------
+  const L = [
+    /* 1: Cifra de César */
+    {
+      short: 'Servidores (César)',
+      title: 'Câmara 1: Sala dos Servidores (César)',
+      threat: 'Guarda patrulhando o corredor! Neutralize-o antes de usar o rádio.',
+      time: 120,
+      guard: { x: 600, minX: 380, maxX: 720, dir: -1, speed: 52 },
+      story: 'Neutralize o guarda e decifre o rádio usando a Roda de César.',
+      hint: '',
+      inv: [{ label: 'Roda de César', desc: 'Desloca letras de 0 a 25 posições.' }],
+      setup() {
+        const M = [
+          'OS GUARDAS SAEM A MEIA NOITE',
+          'A PORTA NORTE ABRE AO AMANHECER',
+          'TROCA DE TURNO AS TRES HORAS',
+          'O CORREDOR LESTE ESTA LIVRE'
+        ];
+        const plain = M[(Math.random() * M.length) | 0];
+        const S = runShift;
+        const enc = cc(plain, S);
+        let cur = 0;
+
+        L[0].hint = 'A primeira palavra tem ' + plain.split(' ')[0].length + ' letra(s). Gire até fazer sentido.';
+
+        $('pk').innerHTML = `<span class="mono">TRANSMISSÃO CIFRADA (CÉSAR)</span><div class="cipher">${enc}</div><div class="wheel" id="wh"></div><div class="cipher" id="out" style="color:var(--ok)"></div>`;
+        $('tool').innerHTML = `<label>Deslocamento: <b id="sv">0</b></label><input type="range" id="rg" min="0" max="25" value="0"/><div class="row"><button type="button" id="bl">◀ -1</button><button type="button" id="br">+1 ▶</button></div><button type="button" class="rn" id="btn-seal">CONFIRMAR DECIFRAÇÃO</button>`;
+
+        const draw = () => {
+          $('sv').textContent = cur;
+          $('rg').value = cur;
+          let a = '', b = '';
+          for (const c of AL) { a += c; b += cc(c, -cur); }
+          $('wh').innerHTML = `<div class="a">${a.split('').join(' ')}</div><div class="b">${b.split('').join(' ')}</div>`;
+          $('out').textContent = cc(enc, -cur);
+        };
+
+        $('btn-seal').onclick = () => {
+          if (solved) return;
+          if (cc(enc, -cur) === plain) {
+            win(`Decifração confirmada: "${plain}". Chave: ${S}.`, 'Na Cifra de César a chave é o deslocamento.');
+            closeModal('puzzle-modal');
+          } else {
+            lose('Decifração rejeitada: o texto ainda não faz sentido.');
+          }
+        };
+        $('rg').oninput = e => { if (!solved) { cur = +e.target.value; draw(); } };
+        $('bl').onclick = () => { if (!solved) { cur = (cur + 25) % 26; draw(); } };
+        $('br').onclick = () => { if (!solved) { cur = (cur + 1) % 26; draw(); } };
+        draw();
+      }
+    },
+
+    /* 2: Cifra Atbash */
+    {
+      short: 'Biblioteca (Atbash)',
+      title: 'Câmara 2: Biblioteca Rúnica (Atbash)',
+      threat: 'Sentinela vigia o Espelho Rúnico!',
+      time: 110,
+      guard: { x: 560, minX: 350, maxX: 690, dir: -1, speed: 60 },
+      story: 'A Tábua da Biblioteca usa a Cifra Atbash (A⇄Z, B⇄Y, C⇄X...). Use o Espelho Rúnico para decifrar a senha.',
+      hint: 'Clique em ESPELHAR TEXTO e digite a frase decifrada.',
+      inv: [{ label: 'Espelho Atbash', desc: 'Inverte o alfabeto (A⇄Z).' }],
+      setup() {
+        const phrases = ['PORTA ABERTA', 'CHAVE OCULTA', 'LUZ NA CRIPTA', 'PASSAGEM LIVRE'];
+        const plain = phrases[(Math.random() * phrases.length) | 0];
+        const enc = atbash(plain);
+
+        const atbashCols = AL.split('').map((ch, idx) =>
+          `<div class="atbash-col"><span class="a">${ch}</span><span class="b">${AL[25 - idx]}</span></div>`
+        ).join('');
+        $('pk').innerHTML = `<span class="mono">INSCRIÇÃO NA TÁBUA (ATBASH)</span><div class="cipher">${enc}</div><div class="atbash-grid">${atbashCols}</div>`;
+        $('tool').innerHTML = `<input type="text" id="at-in" placeholder="Digite a frase decifrada" autocomplete="off"/><div class="row"><button type="button" id="at-mirror">ESPELHAR TEXTO</button><button type="button" class="rn" id="at-ok">CONFIRMAR SENHA</button></div><div id="at-prev" class="cipher" style="color:var(--ok);font-size:1rem"></div>`;
+
+        $('at-mirror').onclick = () => { $('at-prev').textContent = 'Espelho: ' + atbash(enc); };
+        $('at-ok').onclick = () => {
+          if (solved) return;
+          if ($('at-in').value.trim().toUpperCase() === plain) {
+            win(`Tábua decifrada: "${plain}"!`, 'Atbash inverte o alfabeto simetricamente (A⇄Z).');
+            closeModal('puzzle-modal');
+          } else {
+            lose('Inscrição incorreta! Confira o espelho A⇄Z.');
+          }
+        };
+      }
+    },
+
+    /* 3: Código Morse */
+    {
+      short: 'Ponte (Morse)',
+      title: 'Câmara 3: Ponte de Dados (Código Morse)',
+      threat: 'Guarda patrulhando a ponte suspensa!',
+      time: 120,
+      guard: { x: 600, minX: 400, maxX: 730, dir: -1, speed: 62 },
+      story: 'O terminal da ponte transmite em <b>Código Morse</b> (pontos <code>·</code> e traços <code>−</code>). Use a tabela de referência para decifrar a palavra de 5 letras.',
+      hint: 'Compare cada bloco de pontos e traços (separados por espaço) com a tabela Morse.',
+      inv: [{ label: 'Tabela Morse', desc: 'Traduz sinais de ponto (·) e traço (−) em letras.' }],
+      setup() {
+        const MORSE = {
+          A: '·−', B: '−···', C: '−·−·', D: '−··', E: '·', F: '··−·',
+          G: '−−·', H: '····', I: '··', J: '·−−−', K: '−·−', L: '·−··',
+          M: '−−', N: '−·', O: '−−−', P: '·−−·', Q: '−−·−', R: '·−·',
+          S: '···', T: '−', U: '··−', V: '···−', W: '·−−', X: '−··−',
+          Y: '−·−−', Z: '−−··'
+        };
+        const words = ['PONTE', 'ABRIR', 'CHAVE', 'LIVRE', 'SENHA'];
+        const plain = words[(Math.random() * words.length) | 0];
+        const encoded = plain.split('').map(ch => MORSE[ch]).join('   ');
+
+        const tableHtml = Object.entries(MORSE)
+          .map(([k, v]) => `<span class="mono" style="display:inline-block;width:72px;font-size:.82rem"><b>${k}</b>: ${v}</span>`)
+          .join('');
+
+        $('pk').innerHTML = `<span class="mono">TRANSMISSÃO EM CÓDIGO MORSE</span><div class="cipher" style="font-size:1.25rem;letter-spacing:.12em;margin:10px 0">${encoded}</div>`;
+        $('tool').innerHTML = `
+          <div style="background:rgba(0,0,0,.35);border:1px solid var(--stone2);padding:8px;border-radius:4px;margin-bottom:10px;line-height:1.5">${tableHtml}</div>
+          <div class="row">
+            <input type="text" id="mr-in" placeholder="Digite a palavra de 5 letras..." maxlength="10" style="text-transform:uppercase">
+            <button type="button" class="rn" id="mr-ok">CONFIRMAR MORSE</button>
+          </div>`;
+
+        const checkMorse = () => {
+          if (solved) return;
+          const val = $('mr-in').value.trim().toUpperCase();
+          if (val === plain) {
+            win(`Código Morse decifrado: "${plain}"!`, 'No Código Morse, cada letra é representada por uma combinação única de sinais curtos (·) e longos (−).');
+            closeModal('puzzle-modal');
+          } else {
+            lose('Palavra incorreta! Confira cada letra na tabela Morse.');
+          }
+        };
+        $('mr-ok').onclick = checkMorse;
+        $('mr-in').onkeydown = e => { if (e.key === 'Enter') checkMorse(); };
+      }
+    },
+
+    /* 4: Código A1Z26 (Números para Letras) */
+    {
+      short: 'Lab (A1Z26)',
+      title: 'Câmara 4: Laboratório A1Z26 (1=A..26=Z)',
+      threat: 'Sentinela guarda os tanques de runas!',
+      time: 110,
+      guard: { x: 580, minX: 370, maxX: 700, dir: -1, speed: 58 },
+      story: 'Cada número representa a posição da letra no alfabeto (<code>1=A, 2=B, 3=C ... 26=Z</code>). Converta os números abaixo para revelar a senha.',
+      hint: 'Consulte a tabela 1=A até 26=Z logo abaixo da sequência.',
+      inv: [{ label: 'Tabela A1Z26', desc: 'Converte números (1-26) em letras (A-Z).' }],
+      setup() {
+        const words = ['RUNA', 'FUGA', 'CHAVE', 'PORTA', 'LIVRE'];
+        const plain = words[(Math.random() * words.length) | 0];
+        const nums = plain.split('').map(ch => AL.indexOf(ch) + 1).join(' - ');
+        const legend = AL.split('').map((ch, idx) => `<span class="mono" style="display:inline-block;width:54px;font-size:.8rem"><b>${idx + 1}</b>=${ch}</span>`).join('');
+
+        $('pk').innerHTML = `<span class="mono">CÓDIGO NUMÉRICO A1Z26</span><div class="cipher" style="font-size:1.3rem">${nums}</div>`;
+        $('tool').innerHTML = `
+          <div style="background:rgba(0,0,0,.35);border:1px solid var(--stone2);padding:8px;border-radius:4px;margin-bottom:10px;line-height:1.5">${legend}</div>
+          <div class="row">
+            <input type="text" id="a1-in" placeholder="Digite a palavra..." autocomplete="off" style="text-transform:uppercase">
+            <button type="button" class="rn" id="a1-ok">CONFIRMAR A1Z26</button>
+          </div>`;
+
+        const checkA1 = () => {
+          if (solved && !trainingMode) return;
+          if ($('a1-in').value.trim().toUpperCase() === plain) {
+            win(`Código A1Z26 decifrado: "${plain}"!`, 'A1Z26 substitui cada letra pela sua posição numérica no alfabeto (1 a 26).');
+            if (!trainingMode) closeModal('puzzle-modal');
+          } else {
+            lose('Palavra incorreta! Confira cada número na tabela 1=A..26=Z.');
+          }
+        };
+        $('a1-ok').onclick = checkA1;
+        $('a1-in').onkeydown = e => { if (e.key === 'Enter') checkA1(); };
+      }
+    },
+
+    /* 5: Vigenère (Guiada) */
+    {
+      short: 'Relógio (Vigenère)',
+      title: 'Câmara 5: Câmara do Relógio (Vigenère)',
+      threat: 'Guarda vigia as engrenagens!',
+      time: 120,
+      guard: { x: 560, minX: 350, maxX: 690, dir: -1, speed: 64 },
+      story: 'Os cilindros usam a Cifra de Vigenère. Digite a palavra-chave mostrada no visor do cilindro (<code>' + runVigKey + '</code>) para ver a decifração ao vivo.',
+      hint: 'Digite exatamente a chave mostrada no visor: ' + runVigKey + '.',
+      inv: [{ label: 'Cilindro Vigenère', desc: 'Decifra textos usando uma palavra-chave.' }],
+      setup() {
+        const key = trainingMode ? ['RUNA', 'ELDO', 'CRIP', 'ALFA'][(Math.random() * 4) | 0] : runVigKey;
+        const phrases = ['ABRA O RELICARIO AGORA', 'PORTA LIBERADA', 'FUGA AUTORIZADA'];
+        const plain = phrases[(Math.random() * phrases.length) | 0];
+        const enc = vigenere(plain, key, false);
+
+        $('pk').innerHTML = `<span class="mono">MENSAGEM CIFRADA (VIGENÈRE) — CHAVE: <b>${key}</b></span><div class="cipher">${enc}</div>`;
+        $('tool').innerHTML = `<input type="text" id="vig-key" placeholder="Digite a chave (${key})" maxlength="12" autocomplete="off"/><div class="cipher" id="vig-prev" style="color:var(--ok);font-size:1rem">Prévia: ...</div><button type="button" class="rn" id="vig-ok">CONFIRMAR DECIFRAÇÃO</button>`;
+
+        $('vig-key').oninput = () => {
+          const k = $('vig-key').value.trim().toUpperCase();
+          $('vig-prev').textContent = k ? 'Prévia: ' + vigenere(enc, k, true) : 'Prévia: ...';
+        };
+        $('vig-ok').onclick = () => {
+          if (solved && !trainingMode) return;
+          const k = $('vig-key').value.trim().toUpperCase();
+          if (vigenere(enc, k, true) === plain) {
+            win(`Cofre do Relógio aberto com a chave "${k}"!`, 'Vigenère varia o deslocamento de cada letra usando uma palavra-chave.');
+            if (!trainingMode) closeModal('puzzle-modal');
+          } else {
+            lose('Palavra-chave incorreta! Digite a chave mostrada no visor.');
+          }
+        };
+      }
+    },
+
+    /* 6: Quadrado de Políbio 5x5 */
+    {
+      short: 'Pátio (Políbio)',
+      title: 'Câmara 6: Pátio dos Holofotes (Políbio 5×5)',
+      threat: 'Guarda patrulhando sob os holofotes!',
+      time: 120,
+      guard: { x: 590, minX: 360, maxX: 710, dir: -1, speed: 66 },
+      story: 'O terminal usa o Quadrado de Políbio 5×5: cada par de dígitos representa (Linha, Coluna). Decifre os pares para abrir o elevador.',
+      hint: 'O primeiro dígito é a Linha (1-5) e o segundo é a Coluna (1-5).',
+      inv: [{ label: 'Matriz Políbio', desc: 'Converte coordenadas (Linha, Coluna) em letras.' }],
+      setup() {
+        const grid = [
+          ['A', 'B', 'C', 'D', 'E'],
+          ['F', 'G', 'H', 'I', 'K'],
+          ['L', 'M', 'N', 'O', 'P'],
+          ['Q', 'R', 'S', 'T', 'U'],
+          ['V', 'W', 'X', 'Y', 'Z']
+        ];
+        const words = ['FUGIR', 'CHAVE', 'PORTA', 'SIGNO'];
+        const plain = words[(Math.random() * words.length) | 0];
+        const coords = plain.split('').map(ch => {
+          for (let r = 0; r < 5; r++) {
+            const c = grid[r].indexOf(ch === 'J' ? 'I' : ch);
+            if (c !== -1) return `${r + 1}${c + 1}`;
+          }
+          return '11';
+        }).join(' ');
+
+        const tableHtml = `<table style="margin:6px auto;border-collapse:collapse;font-family:'Courier New',monospace;font-size:.85rem"><tr><th></th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>${grid.map((row, r) => `<tr><th style="color:var(--gold);padding:2px 6px">${r + 1}</th>${row.map(ch => `<td style="border:1px solid #4a3a1c;padding:3px 7px;color:var(--rune)">${ch}</td>`).join('')}</tr>`).join('')}</table>`;
+
+        $('pk').innerHTML = `<span class="mono">COORDENADAS DE POLÍBIO (LINHA, COLUNA)</span><div class="cipher">${coords}</div>${tableHtml}`;
+        $('tool').innerHTML = `<input type="text" id="pol-in" placeholder="Digite a palavra decifrada (5 letras)" autocomplete="off"/><button type="button" class="rn" id="pol-ok">CONFIRMAR CÓDIGO</button>`;
+
+        $('pol-ok').onclick = () => {
+          if (solved) return;
+          if ($('pol-in').value.trim().toUpperCase() === plain) {
+            win(`Código de Políbio confirmado: "${plain}"!`, 'O Quadrado de Políbio transforma letras em pares numéricos (coordenadas).');
+            closeModal('puzzle-modal');
+          } else {
+            lose('Palavra incorreta! Leia (Linha, Coluna) na tabela 5×5.');
+          }
+        };
+      }
+    },
+
+    /* 7: Substituição Rúnica (Leet Simples) */
+    {
+      short: 'Elevador (Runas)',
+      title: 'Câmara 7: Elevador Panorâmico (Substituição Rúnica)',
+      threat: 'Painel do elevador protegido por código rúnico!',
+      time: 120,
+      guard: null, // Tight elevator shaft
+      story: 'As vogais e consoantes-chave foram trocadas por dígitos rúnicos: <b>4=A, 3=E, 1=I, 0=O, 5=S, 7=T</b>. Traduza a senha do elevador.',
+      hint: 'Troque cada número pela letra da legenda: 4=A, 3=E, 1=I, 0=O, 5=S, 7=T.',
+      inv: [{ label: 'Código Rúnico', desc: 'Substitui números (4,3,1,0,5,7) por letras.' }],
+      setup() {
+        const phrases = ['ELEVADOR', 'PORTA ABERTA', 'SETOR ZERO', 'SAIDA LIVRE'];
+        const plain = phrases[(Math.random() * phrases.length) | 0];
+        const map = { A: '4', E: '3', I: '1', O: '0', S: '5', T: '7' };
+        const enc = plain.split('').map(c => map[c] || c).join('');
+
+        $('pk').innerHTML = `<span class="mono">SENHA RÚNICA DO ELEVADOR</span><div class="cipher" style="font-size:1.4rem">${enc}</div><div class="man" style="font-size:.85rem">Legenda: <b>4</b>=A · <b>3</b>=E · <b>1</b>=I · <b>0</b>=O · <b>5</b>=S · <b>7</b>=T</div>`;
+        $('tool').innerHTML = `
+          <div class="row">
+            <input type="text" id="rn-in" placeholder="Digite a senha traduzida..." autocomplete="off" style="text-transform:uppercase">
+            <button type="button" class="rn" id="rn-ok">DESTRAVAR ELEVADOR</button>
+          </div>`;
+
+        const checkRn = () => {
+          if (solved && !trainingMode) return;
+          if ($('rn-in').value.trim().toUpperCase() === plain) {
+            win(`Elevador destravado: "${plain}"!`, 'Cifras de substituição simples trocam caracteres específicos por símbolos ou números fixos.');
+            if (!trainingMode) closeModal('puzzle-modal');
+          } else {
+            lose('Senha incorreta! Confira a legenda 4=A, 3=E, 1=I, 0=O, 5=S, 7=T.');
+          }
+        };
+        $('rn-ok').onclick = checkRn;
+        $('rn-in').onkeydown = e => { if (e.key === 'Enter') checkRn(); };
+      }
+    },
+
+    /* 8: Auditoria de Hash */
+    {
+      short: 'Heliporto (Hash)',
+      title: 'Câmara 8: Heliporto da Torre (Auditoria Hash)',
+      threat: 'Sentinela final vigia o terminal de fuga!',
+      time: 140,
+      guard: { x: 520, minX: 310, maxX: 600, dir: -1, speed: 68 },
+      story: 'Neutralize o sentinela e audite as 4 ordens: se o <b>Hash original</b> for igual ao <b>Hash calculado</b>, clique em APROVAR; se for diferente, clique em DESCARTAR.',
+      hint: 'Compare os dois códigos hexadecimais de cada ordem: iguais = APROVAR, diferentes = DESCARTAR.',
+      inv: [{ label: 'Auditor Hash', desc: 'Verifica integridade das 4 ordens.' }],
+      setup() {
+        const pool = [
+          'ABRIR PORTAO DO HELIPORTO',
+          'DESATIVAR ALARME DO SETOR 9',
+          'LIBERAR HELICOPTERO 7',
+          'CORTAR ENERGIA DA TORRE 3',
+          'ABRIR ELEVADOR DO BLOCO 4'
+        ];
+        const tp = x => /\d/.test(x) ? x.replace(/(\d)(?!.*\d)/, d => (+d + 1 + ((Math.random() * 8) | 0)) % 10) : x.replace(/O(?!.*O)/, '0');
+        const pick = sh(pool).slice(0, 4);
+        const bad = new Set(sh([0, 1, 2, 3]).slice(0, Math.random() < 0.5 ? 1 : 2));
+        const O = pick.map((p, i) => [p, bad.has(i) ? tp(p) : p]);
+        const ordersVisual = ['pending', 'pending', 'pending', 'pending'];
+        EldenScene.setState({ ordersStatus: ordersVisual });
+        let okCount = 0;
+
+        $('pk').innerHTML = `<span class="mono">AUDITORIA HASH (${O.length} ordens)</span>`;
+        $('tool').innerHTML = O.map((o, i) => `<div class="card" id="o${i}" style="flex:none"><b>Ordem ${i + 1}:</b> "${o[1]}"<br><small>Hash original: <code>${H(o[0])}</code><br>Hash calculado: <code>${H(o[1])}</code></small><div class="row" style="margin-top:8px"><button type="button" data-au="${i}" data-ap="1">APROVAR</button><button type="button" class="dg" data-au="${i}" data-ap="0">DESCARTAR</button></div></div>`).join('');
+
+        $('tool').querySelectorAll('[data-au]').forEach(btn => {
+          btn.onclick = () => {
+            const i = +btn.dataset.au;
+            const ap = +btn.dataset.ap;
+            if ((solved && !trainingMode) || $('o' + i).classList.contains('done')) return;
+            const good = O[i][0] === O[i][1];
+
+            if (ap === (good ? 1 : 0)) {
+              $('o' + i).classList.add('done');
+              $('o' + i).querySelectorAll('button').forEach(b => (b.disabled = true));
+              ordersVisual[i] = good ? 'ok' : 'bad';
+              EldenScene.setState({ ordersStatus: ordersVisual.slice() });
+              okCount++;
+              fb('ok', good ? 'Ordem íntegra aprovada.' : 'Ordem adulterada descartada!');
+
+              if (okCount === O.length) {
+                win(`Auditoria concluída! Todas as ordens verificadas e o portão se abre para ${P}!`, 'Funções Hash detectam qualquer alteração nos dados comparando suas assinaturas.');
+                if (!trainingMode) closeModal('puzzle-modal');
+              }
+            } else {
+              lose(good ? 'Ordem íntegra (hashes iguais)!' : 'Ordem adulterada (hashes diferentes)!');
+            }
+          };
+        });
+      }
+    }
+  ];
+
+  function loadLevel() {
+    closeAllModals();
+
+    if (lvl >= L.length) {
+      const r = hp >= 75 ? 'Espião Lendário do Setor Zero' : hp >= 50 ? 'Cavaleiro Cifrador' : 'Sobrevivente por um fio';
+      if (storyMode) {
+        $('e-ico').textContent = 'FUGA CONCLUÍDA';
+        $('e-t').textContent = 'Malakor foi derrotado!';
+        $('e-s').textContent = `Título conquistado: ${r} (Integridade ${hp}%)`;
+        $('e-x').innerHTML = `O portão do heliporto se abre! <em>${P}</em> quebrou todas as travas do <b>Arquiteto Malakor</b> e escapou do Setor Zero no Modo História!`;
+      } else {
+        $('e-ico').textContent = 'VITÓRIA';
+        $('e-t').textContent = 'Fuga concluída!';
+        $('e-s').textContent = `Título conquistado: ${r} (Integridade ${hp}%)`;
+        $('e-x').innerHTML = `O portão do heliporto se abre. <em>${P}</em> embarca com os planos da Hydra-Net após neutralizar os sentinelas e quebrar 8 sistemas criptográficos distintos!`;
+      }
+      EldenAudio.sWin();
+      show('s-end');
+      return;
+    }
+
+    const v = L[lvl];
+    solved = solvedRooms.has(lvl);
+    $('lv').textContent = lvl + 1;
+    $('mt').textContent = v.title;
+    $('modal-title').textContent = v.title;
+    $('mth').textContent = v.threat;
+    $('ms').innerHTML = v.story.replace(/\[N\]/g, P);
+
+    fb('', '');
+    $('nextb').style.display = solved ? 'inline-block' : 'none';
+    $('hintb').disabled = solved;
+    $('tool').innerHTML = '';
+
+    tmax = t = v.time;
+    $('tmb').style.width = '100%';
+
+    if (storyMode && !roomStoryLocks[lvl]) {
+      roomStoryLocks[lvl] = generateStoryLocks(lvl);
+    }
+    const curLocks = storyMode ? (roomStoryLocks[lvl] || []) : [];
+
+    EldenScene.setState({
+      level: lvl,
+      solved,
+      openProgress: solved ? 1 : 0,
+      agentName: P,
+      hoveredId: null,
+      ordersStatus: [],
+      discoveredClues: { ...discoveredClues },
+      storyMode,
+      storyLocks: curLocks,
+      onGuardSpot: () => {
+        EldenAudio.sAlert();
+        lose('ALERTA! O guarda avistou você no cone vermelho de visão! Aborde-o clicando nele para atordoar ou eliminar.');
+      }
+    });
+
+    if (v.guard) {
+      const savedSt = roomGuardState[lvl] || 'active';
+      EldenScene.setupGuard({ ...v.guard, status: savedSt });
+    } else {
+      EldenScene.setupGuard(null);
+    }
+
+    EldenScene.resetAgent(145, 360);
+    renderInventory(v.inv);
+    if (storyMode) {
+      const rem = curLocks.filter(x => !x.unlocked).length;
+      say(`<b>[TRANSMISSÃO]</b> ${MALAKOR_LINES[lvl] || ''}<br><i>(Use <b>WASD / Setas</b> ou clique para andar, <b>E</b> para interagir. Travas restantes: <b>${rem}/${curLocks.length}</b>)</i>`);
+    } else {
+      say(`<em>${P}</em> entrou em <b>${v.title}</b>. ${v.guard && EldenScene.getGuardStatus() === 'active' ? 'Cuidado com o guarda patrulhando! Clique nele para neutralizá-lo.' : 'Examine o terminal para resolver a cifra.'}`);
+    }
+
+    if (!solved) v.setup();
+  }
+
+  // ---------- Canvas Point & Click ----------
+  function getCanvasCoords(e) {
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: (e.clientX - rect.left) * (EldenScene.W / rect.width),
+      y: (e.clientY - rect.top) * (EldenScene.H / rect.height)
+    };
+  }
+
+  canvas.addEventListener('mousemove', e => {
+    if (activeScreen !== 's-game') return;
+    const { x, y } = getCanvasCoords(e);
+    const hs = EldenScene.hitTest(x, y);
+    EldenScene.setState({ hoveredId: hs ? hs.id : null });
+    canvas.style.cursor = hs ? 'pointer' : 'crosshair';
+  });
+
+  canvas.addEventListener('mouseleave', () => EldenScene.setState({ hoveredId: null }));
+
+  function executeHotspotAction(hs) {
+    if (!hs) return;
+    if (hs.action === 'grimorio') openModal('grimorio-modal');
+    else if (hs.action === 'clue') discoverClue(hs.clueId);
+    else if (hs.action === 'story_lock') openStoryLock(hs.lockIndex);
+    else if (hs.action === 'puzzle') openPuzzleIfClear();
+    else if (hs.action === 'door') {
+      if (solved) {
+        lvl++;
+        loadLevel();
+      } else {
+        say(`<em>${P}</em>: "A passagem está selada. Preciso resolver o terminal primeiro!"`);
+      }
+    }
+  }
+
+  canvas.addEventListener('click', e => {
+    if (activeScreen !== 's-game' || over) return;
+    const { x, y } = getCanvasCoords(e);
+    const hs = EldenScene.hitTest(x, y);
+    EldenScene.addRipple(x, y);
+
+    if (hs) {
+      EldenAudio.sClick();
+      // Guard click opens QTE immediately without walking to the NPC
+      if (hs.action === 'guard') {
+        startGuardQTE();
+        return;
+      }
+      EldenScene.moveAgentTo(hs.walkX, hs.walkY, () => executeHotspotAction(hs));
+    } else if (y >= EldenScene.FLOOR_Y - 12) {
+      EldenScene.moveAgentTo(x, y);
+    }
+  });
+
+  // ---------- QTE Weapon Selection ----------
+  function stopGuardQTE() {
+    if (qteTimer) {
+      clearInterval(qteTimer);
+      qteTimer = null;
+    }
+    closeModal('guard-modal');
+  }
+
+  function startGuardQTE() {
+    if (EldenScene.getGuardStatus() !== 'active') return;
+    stopGuardQTE();
+    qteLeft = QTE_MAX;
+    $('qte-bar').style.width = '100%';
+    $('qte-sec').textContent = QTE_MAX.toFixed(1) + 's';
+    openModal('guard-modal');
+
+    qteTimer = setInterval(() => {
+      qteLeft = Math.max(0, qteLeft - 0.05);
+      $('qte-bar').style.width = ((qteLeft / QTE_MAX) * 100) + '%';
+      $('qte-sec').textContent = qteLeft.toFixed(1) + 's';
+      if (qteLeft <= 0) {
+        stopGuardQTE();
+        EldenAudio.sAlert();
+        lose('QTE expirou! Você demorou para escolher a arma e o guarda disparou o alarme!');
+      }
+    }, 50);
+  }
+
+  // ---------- Takedown Aiming Minigame (#s-takedown) ----------
+  function startTakedownMinigame(mode, isAmbush = false) {
+    stopGuardQTE();
+    tdState.active = true;
+    tdState.mode = mode;
+    tdState.ambush = !!isAmbush;
+    tdState.maxTime = 7;
+    tdState.timeLeft = 7;
+    tdState.elapsed = 0;
+    tdState.mouseX = 480;
+    tdState.mouseY = 220;
+    tdState.targetX = 480;
+    tdState.targetY = 195;
+
+    if (mode === 'stun') {
+      $('td-title').textContent = 'MIRA DE PRECISÃO — DARDO PEM';
+      $('td-sub').textContent = 'Compense a respiração e acerte o visor ciano do guarda!';
+      $('td-weapon-lbl').textContent = 'Dardo PEM';
+      $('td-hint').innerHTML = 'Mova o mouse para alinhar a luneta no alvo <b style="color:var(--rune)">CIANO</b> e <b>CLIQUE</b> para atirar!';
+    } else if (tdState.ambush) {
+      $('td-title').textContent = 'EMBOSCADA! QTE — LÂMINA RÚNICA';
+      $('td-sub').textContent = 'A barra azul zerou! Elimine o guarda que te alcançou ou será Game Over!';
+      $('td-weapon-lbl').textContent = 'Lâmina Rúnica';
+      $('td-hint').innerHTML = 'Alinhe no ponto <b style="color:var(--blood)">VERMELHO</b> e <b>CLIQUE</b> quando o anel estiver <b style="color:var(--ok)">VERDE/DOURADO</b> — errar é derrota imediata!';
+    } else {
+      $('td-title').textContent = 'GOLPE CRÍTICO — LÂMINA RÚNICA';
+      $('td-sub').textContent = 'Mire no ponto fraco e clique quando o anel dourado fechar no centro!';
+      $('td-weapon-lbl').textContent = 'Lâmina Rúnica';
+      $('td-hint').innerHTML = 'Alinhe no ponto <b style="color:var(--blood)">VERMELHO</b> e <b>CLIQUE</b> quando o anel estiver <b style="color:var(--ok)">VERDE/DOURADO</b>!';
+    }
+    $('td-tmb').style.width = '100%';
+    show('s-takedown');
+  }
+
+  function finishTakedown(hit) {
+    tdState.active = false;
+    show('s-game');
+    if (hit) {
+      if (tdState.ambush) {
+        EldenAudio.sKill();
+        t = tmax;
+        $('tmb').style.width = '100%';
+        say(`<em>${P}</em>: "Ufa! Contra-ataque letal! O guarda da patrulha foi eliminado antes de dar o alarme."`);
+        fb('ok', 'Emboscada neutralizada! Barra azul reiniciada.');
+      } else if (tdState.mode === 'stun') {
+        EldenAudio.sStun();
+        EldenScene.setGuardStatus('stunned');
+        roomGuardState[lvl] = 'stunned';
+        say(`<em>${P}</em>: "Disparo certeiro! O Dardo PEM atordoou o guarda. Terminal liberado!"`);
+        fb('ok', 'Guarda atordoado com precisão!');
+      } else {
+        EldenAudio.sKill();
+        EldenScene.setGuardStatus('killed');
+        roomGuardState[lvl] = 'killed';
+        say(`<em>${P}</em>: "Golpe silencioso perfeito! Sentinela eliminado com a Lâmina Rúnica."`);
+        fb('ok', 'Guarda eliminado silenciosamente!');
+      }
+    } else {
+      EldenAudio.sAlert();
+      if (tdState.ambush) {
+        hp = 0;
+        lose('Você falhou no QuickTime Event contra o guarda que te alcançou!');
+      } else {
+        lose('Você errou o alvo no minigame de mira! O sentinela percebeu o ataque!');
+      }
+    }
+  }
+
+  function updateTakedown(dt) {
+    tdState.elapsed += dt;
+    tdState.timeLeft -= dt;
+    $('td-tmb').style.width = Math.max(0, (tdState.timeLeft / tdState.maxTime) * 100) + '%';
+
+    // Target movement
+    if (tdState.mode === 'stun') {
+      tdState.targetX = 480 + Math.sin(tdState.elapsed * 1.9) * 210;
+      tdState.targetY = 195 + Math.cos(tdState.elapsed * 2.5) * 32;
+    } else {
+      tdState.targetX = 480 + Math.sin(tdState.elapsed * 1.3) * 140;
+      tdState.targetY = 205 + Math.sin(tdState.elapsed * 2.2) * 24;
+      tdState.ringRadius = 22 + Math.abs(Math.sin(tdState.elapsed * 3.1)) * 52;
+    }
+
+    if (tdState.timeLeft <= 0) {
+      finishTakedown(false);
+    }
+  }
+
+  function renderTakedown(tSec) {
+    const c = aimCtx;
+    c.clearRect(0, 0, 960, 440);
+
+    // Dark atmospheric backdrop (exact palette)
+    c.fillStyle = PAL.deep;
+    c.fillRect(0, 0, 960, 440);
+    c.strokeStyle = PAL.stone2;
+    c.lineWidth = 2;
+    for (let x = 0; x < 960; x += 60) {
+      c.beginPath(); c.moveTo(x, 0); c.lineTo(x, 440); c.stroke();
+    }
+    for (let y = 0; y < 440; y += 60) {
+      c.beginPath(); c.moveTo(0, y); c.lineTo(960, y); c.stroke();
+    }
+
+    // Close-up 2D Guard Silhouette centered around targetX/targetY
+    const gx = tdState.targetX;
+    const gy = tdState.targetY;
+    c.fillStyle = PAL.bloodDark;
+    c.fillRect(gx - 58, gy + 28, 116, 160);
+    c.strokeStyle = PAL.black;
+    c.lineWidth = 4;
+    c.strokeRect(gx - 58, gy + 28, 116, 160);
+    c.fillStyle = PAL.blood;
+    c.fillRect(gx - 54, gy + 28, 108, 14);
+
+    // Helmet
+    c.fillStyle = PAL.stone2;
+    c.fillRect(gx - 42, gy - 54, 84, 82);
+    c.strokeRect(gx - 42, gy - 54, 84, 82);
+
+    // Target Weakpoint
+    if (tdState.mode === 'stun') {
+      c.fillStyle = PAL.rune;
+      c.fillRect(gx - 26, gy - 16, 52, 18);
+      c.strokeStyle = PAL.gold2;
+      c.lineWidth = 2.5;
+      c.beginPath(); c.arc(gx, gy - 7, 26, 0, Math.PI * 2); c.stroke();
+    } else {
+      c.fillStyle = PAL.threat;
+      c.beginPath(); c.arc(gx, gy, 18, 0, Math.PI * 2); c.fill();
+      // Timing ring
+      const inSweet = tdState.ringRadius <= 42;
+      c.strokeStyle = inSweet ? PAL.ok : PAL.gold2;
+      c.lineWidth = 4;
+      c.beginPath(); c.arc(gx, gy, tdState.ringRadius, 0, Math.PI * 2); c.stroke();
+    }
+
+    // Player Aim Crosshair (with breathing sway in stun mode)
+    const swayX = tdState.mode === 'stun' ? Math.sin(tSec * 2.7) * 14 : 0;
+    const swayY = tdState.mode === 'stun' ? Math.cos(tSec * 2.1) * 10 : 0;
+    const ax = tdState.mouseX + swayX;
+    const ay = tdState.mouseY + swayY;
+
+    c.strokeStyle = tdState.mode === 'stun' ? PAL.rune : PAL.gold2;
+    c.lineWidth = 2.5;
+    c.beginPath(); c.arc(ax, ay, 30, 0, Math.PI * 2); c.stroke();
+    c.beginPath();
+    c.moveTo(ax - 44, ay); c.lineTo(ax - 12, ay);
+    c.moveTo(ax + 12, ay); c.lineTo(ax + 44, ay);
+    c.moveTo(ax, ay - 44); c.lineTo(ax, ay - 12);
+    c.moveTo(ax, ay + 12); c.lineTo(ax, ay + 44);
+    c.stroke();
+    c.fillStyle = PAL.blood;
+    c.beginPath(); c.arc(ax, ay, 3.5, 0, Math.PI * 2); c.fill();
+  }
+
+  aimCanvas.addEventListener('mousemove', e => {
+    if (!tdState.active) return;
+    const rect = aimCanvas.getBoundingClientRect();
+    tdState.mouseX = (e.clientX - rect.left) * (960 / rect.width);
+    tdState.mouseY = (e.clientY - rect.top) * (440 / rect.height);
+  });
+
+  aimCanvas.addEventListener('click', e => {
+    if (!tdState.active) return;
+    const rect = aimCanvas.getBoundingClientRect();
+    tdState.mouseX = (e.clientX - rect.left) * (960 / rect.width);
+    tdState.mouseY = (e.clientY - rect.top) * (440 / rect.height);
+
+    const tSec = performance.now() / 1000;
+    const swayX = tdState.mode === 'stun' ? Math.sin(tSec * 2.7) * 14 : 0;
+    const swayY = tdState.mode === 'stun' ? Math.cos(tSec * 2.1) * 10 : 0;
+    const ax = tdState.mouseX + swayX;
+    const ay = tdState.mouseY + swayY;
+
+    if (tdState.mode === 'stun') {
+      const dist = Math.hypot(ax - tdState.targetX, ay - (tdState.targetY - 7));
+      finishTakedown(dist <= 38);
+    } else {
+      const dist = Math.hypot(ax - tdState.targetX, ay - tdState.targetY);
+      const timingOk = tdState.ringRadius <= 46;
+      finishTakedown(dist <= 44 && timingOk);
+    }
+  });
+
+  $('btn-td-abort').onclick = () => {
+    tdState.active = false;
+    show('s-game');
+    say(`<em>${P}</em>: "Recuei da mira antes de atirar."`);
+  };
+
+  $('btn-stun-guard').onclick = () => startTakedownMinigame('stun');
+  $('btn-kill-guard').onclick = () => startTakedownMinigame('kill');
+  $('btn-close-guard').onclick = () => stopGuardQTE();
+
+  // ---------- UI Events ----------
+  document.addEventListener('click', e => {
+    if (e.target.closest('button')) EldenAudio.sClick();
+  });
+
+  function startTrainingCipher(idx) {
+    trainingMode = true;
+    storyMode = false;
+    solved = false;
+    over = false;
+    trainIdx = idx;
+    const item = L[idx];
+    if (!item) return;
+    closeModal('train-modal');
+    $('modal-title').textContent = 'TREINO — ' + item.short;
+    $('ms').innerHTML = item.story.replace(/\[N\]/g, P);
+    fb('', '');
+    item.setup();
+    openModal('puzzle-modal');
+  }
+
+  function openTrainingMenu() {
+    const grid = $('train-list');
+    if (grid) {
+      grid.innerHTML = L.map((room, i) => `
+        <button type="button" class="bp-room" data-train="${i}" style="text-align:left;cursor:pointer">
+          <b>${i + 1}. ${room.short}</b><br>
+          <small style="color:var(--rune)">Praticar sem limite de tempo</small>
+        </button>
+      `).join('');
+      grid.querySelectorAll('[data-train]').forEach(btn => {
+        btn.onclick = () => startTrainingCipher(+btn.dataset.train);
+      });
+    }
+    openModal('train-modal');
+  }
+
+  $('btn-start-train').onclick = () => {
+    P = esc($('pname').value.trim() || 'Aprendiz');
+    EldenAudio.init();
+    openTrainingMenu();
+  };
+
+  $('btn-close-train').onclick = () => closeModal('train-modal');
+
+  $('btn-enter').onclick = () => {
+    trainingMode = false;
+    storyMode = false;
+    P = esc($('pname').value.trim() || 'Agente Sem Nome');
+    EldenAudio.init();
+    $('intro-text').innerHTML = `<p>O agente secreto <em>${P}</em> invadiu a fortaleza de 8 câmaras distintas da <em>Hydra-Net</em>.</p>
+<p>Além de neutralizar guardas patrulhando (atordoando com Dardo PEM ou eliminando com Lâmina Rúnica), você enfrentará 8 cifras acessíveis: César, Atbash, Morse, A1Z26, Vigenère, Políbio, Substituição Rúnica e Hash.</p>`;
+    show('s-intro');
+  };
+
+  $('btn-start-story').onclick = () => {
+    storyMode = true;
+    P = esc($('pname').value.trim() || 'Agente Sem Nome');
+    EldenAudio.init();
+    $('intro-text').innerHTML = `<p><b>MODO HISTÓRIA — A FUGA DE MALAKOR:</b></p>
+<p>O <em>Arquiteto Malakor</em> trancou <em>${P}</em> nas profundezas do Setor Zero! Para escapar, você precisará explorar cada câmara andando livremente (<b>WASD / Setas</b> ou clique, e <b>E</b> para interagir).</p>
+<p>A cada nova fase, Malakor instala <b>mais travas criptográficas</b> pela sala (de 2 até 4 enigmas por câmara!). Desative todas as travas antes de acessar o Terminal Principal.</p>`;
+    show('s-intro');
+  };
+
+  $('pname').addEventListener('keydown', e => {
+    if (e.key === 'Enter') $('btn-enter').click();
+  });
+
+  $('btn-start-game').onclick = () => {
+    trainingMode = false;
+    runShift = 3 + ((Math.random() * 19) | 0);
+    runVigKey = ['RUNA', 'ELDO', 'CRIP', 'ALFA'][(Math.random() * 4) | 0];
+    runRsaPin = 12 + ((Math.random() * 25) | 0);
+    hp = 100;
+    lvl = 0;
+    maxUnlocked = 0;
+    solvedRooms = new Set();
+    roomGuardState = {};
+    roomStoryLocks = {};
+    discoveredClues = {};
+    over = false;
+    setHp();
+    updateClueCount();
+    $('who').textContent = '— Agente: ' + P + (storyMode ? ' [MODO HISTÓRIA]' : '');
+    show('s-game');
+    loadLevel();
+  };
+
+  $('btn-restart').onclick = () => show('s-start');
+  $('btn-open-puzzle').onclick = openPuzzleIfClear;
+  $('btn-close-puzzle').onclick = () => closeModal('puzzle-modal');
+  $('btn-grimorio').onclick = () => openModal('grimorio-modal');
+  $('btn-close-grimorio').onclick = () => closeModal('grimorio-modal');
+  $('btn-notebook').onclick = openNotebook;
+  $('btn-close-notebook').onclick = () => closeModal('notebook-modal');
+  $('btn-map').onclick = openMap;
+  $('btn-close-map').onclick = () => closeModal('map-modal');
+  $('hintb').onclick = hint;
+
+  $('nextb').onclick = () => {
+    lvl++;
+    loadLevel();
+  };
+
+  $('musbtn').onclick = () => {
+    const on = EldenAudio.toggleMusic();
+    $('musbtn').textContent = 'Música: ' + (on ? 'ON' : 'OFF');
+  };
+
+  $('trackbtn').onclick = () => {
+    const name = EldenAudio.cycleTrack();
+    $('musbtn').textContent = 'Música: ON';
+    $('trackbtn').textContent = 'Trilha: ' + (EldenAudio.getTrackIndex() + 1);
+    say(`<b>[Áudio]</b> Tocando agora: <i>${name}</i>`);
+  };
+
+  const keysDown = new Set();
+  function syncMoveKeys() {
+    if (activeScreen !== 's-game' || over || document.querySelector('.modal.open') || document.activeElement?.tagName === 'INPUT') {
+      EldenScene.setKeyVec(0, 0);
+      return;
+    }
+    let kx = 0, ky = 0;
+    if (keysDown.has('a') || keysDown.has('arrowleft')) kx -= 1;
+    if (keysDown.has('d') || keysDown.has('arrowright')) kx += 1;
+    if (keysDown.has('w') || keysDown.has('arrowup')) ky -= 1;
+    if (keysDown.has('s') || keysDown.has('arrowdown')) ky += 1;
+    EldenScene.setKeyVec(kx, ky);
+  }
+
+  window.addEventListener('blur', () => {
+    keysDown.clear();
+    EldenScene.setKeyVec(0, 0);
+  });
+
+  document.addEventListener('keyup', e => {
+    keysDown.delete(e.key.toLowerCase());
+    syncMoveKeys();
+  });
+
+  document.addEventListener('keydown', e => {
+    const kl = e.key.toLowerCase();
+    if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(kl)) {
+      keysDown.add(kl);
+      syncMoveKeys();
+    }
+    if (kl === 'e' && activeScreen === 's-game' && !over && !document.querySelector('.modal.open') && document.activeElement?.tagName !== 'INPUT') {
+      const near = EldenScene.getNearestHotspot();
+      if (near) {
+        EldenAudio.sClick();
+        if (near.action === 'guard') startGuardQTE();
+        else executeHotspotAction(near);
+      }
+    }
+    if ($('guard-modal').classList.contains('open')) {
+      if (e.key === '1') $('btn-stun-guard').click();
+      else if (e.key === '2') $('btn-kill-guard').click();
+    }
+    if (e.key === 'Escape') {
+      stopGuardQTE();
+      closeAllModals();
+    }
+  });
+})();
+
+  </script>
+</body>
+
+</html>
